@@ -133,7 +133,7 @@ button{font-family:inherit;color:inherit}
 .sw-track{width:52px;height:32px;border-radius:16px;background:var(--surface-container-highest);border:2px solid var(--outline);transition:.2s;flex:none;position:relative}
 .sw-thumb{position:absolute;top:50%;left:4px;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%);transition:.2s}
 .switch input:checked ~ .sw-track{background:var(--primary);border-color:var(--primary)}
-.switch input:checked ~ .sw-track .sw-thumb{left:20px;width:24px;background:var(--on-primary)}
+.switch input:checked ~ .sw-track .sw-thumb{left:20px;width:24px;height:24px;background:var(--on-primary)}
 
 .radio-row{display:flex;align-items:center;gap:12px;padding:13px 4px;cursor:pointer;font-size:14.5px;border-bottom:1px solid var(--outline-variant);user-select:none}
 .radio-row:last-child{border-bottom:0}
@@ -340,11 +340,13 @@ html[data-dlg-anim="off"] .fab{animation:none}
         <button class="icon-btn rip" id="btnTxt" aria-label="导入 TXT 文件" title="导入 TXT 文件"><span data-icon="upload_file"></span></button>
         <input type="file" id="fileTxt" accept=".txt,.md,text/plain" hidden>
       </div>
-      <textarea id="ta" placeholder="在此粘贴或输入英语文章，点击右下角「解析文章」，即可点击任意单词查询释义、加入生词本…" spellcheck="false"></textarea>
+      <textarea id="ta" placeholder="在此粘贴或输入英语文章，点击「解析文章」开始分词，即可点击任意单词查询释义、加入生词本…" spellcheck="false"></textarea>
       <div class="card-foot">
         <span id="taStats">0 字符</span>
+        <div class="spacer"></div>
         <button class="btn text rip" id="btnSample"><span data-icon="flash_on"></span>载入示例</button>
         <button class="btn text rip" id="btnClear"><span data-icon="close"></span>清空</button>
+        <button class="btn filled rip" id="btnParse"><span data-icon="flash_on"></span>解析文章</button>
       </div>
     </div>
 
@@ -475,7 +477,7 @@ html[data-dlg-anim="off"] .fab{animation:none}
         · 解析过的文章自动存入<b>文章历史</b>（最多 30 篇），可随时再次载入。生词本与历史等数据仅保存在<b>本设备浏览器</b>（localStorage）中，不会上传服务器，请定期导出 JSON 备份。<br>
         · 支持竖屏、横屏与宽屏布局：窄屏使用底部导航，宽屏自动切换为侧边导航栏。
       </p>
-      <p class="hint" style="margin:12px 0 2px;color:var(--outline)">浔雨浮词 FloatIn · HTMLver beta 0.2 · Material Design 风格 · 单文件网页应用</p>
+      <p class="hint" style="margin:12px 0 2px;color:var(--outline)">浔雨浮词 FloatIn · HTMLver beta 0.4 · Material Design 风格 · 单文件网页应用</p>
     </div>
   </section>
 
@@ -1120,6 +1122,7 @@ function bind(){
 
   // 阅读
   fab.addEventListener('click', () => parseArticle());
+  $('#btnParse').addEventListener('click', () => parseArticle());
   $('#btnEdit').addEventListener('click', () => { parsed = false; showEdit(); ta.focus(); });
   $('#btnClear').addEventListener('click', () => { ta.value = ''; draft = ''; LS.set(K.draft, ''); updateTaStats(); });
   $('#btnSample').addEventListener('click', () => { ta.value = SAMPLE; updateTaStats(); parseArticle(); toast('已载入示例文章'); });

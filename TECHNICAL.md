@@ -1,6 +1,6 @@
 # 浔雨浮词 FloatIn · 技术文档（HTMLver）
 
-> 对应 **`HTMLver beta 0.2`**（2026-12-10）· 单文件 `floatin.html`
+> 对应 **`HTMLver beta 0.4`**（2026-12-10）· 单文件 `floatin.html`
 > 面向维护者：技术选型、架构分层、关键实现、扩展方式、已知坑。
 > 使用方法见 [README.md](README.md)；换会话继续开发见 [CONTEXT.md](CONTEXT.md)。
 
@@ -11,8 +11,8 @@
 | 项 | 值 |
 |---|---|
 | 产品名 | **浔雨浮词 FloatIn** —— 多功能多语言词汇辅助记忆工具 |
-| 本文档对应版本 | **`HTMLver beta 0.2`**（版本体系见 §0.1） |
-| 交付形态 | 单个 `floatin.html`（1401 行 / 约 76 KB），HTML + CSS + JS 全内联 |
+| 本文档对应版本 | **`HTMLver beta 0.4`**（版本体系见 §0.1） |
+| 交付形态 | 单个 `floatin.html`（1404 行 / 约 76 KB），HTML + CSS + JS 全内联 |
 | 技术栈 | 原生 HTML5 / CSS3 / JavaScript（ES2020+），**无框架、无构建、无 npm、无外部资源** |
 | 外部依赖 | 仅 1 个运行时 HTTP 接口：`https://api.dictionaryapi.dev/api/v2/entries/en/{word}` |
 | 语言支持 | **仅英语**（多语言为路线图，改造清单见 §7.8） |
@@ -110,6 +110,7 @@ body（overflow:hidden，高度 100%）
 - 滚动容器是 `#main` 而不是 `body`，这样顶栏 / 导航 / FAB 固定，切换视图时 `main.scrollTop = 0` 复位。
 - `.view` 用 `display:none` 切换（而非 `visibility`），保证隐藏视图不占布局、不参与动画。
 - 两套弹层（查词 `#dlg` / 确认 `#cfDlg`）共用同一套 `.overlay-scrim` 与 `.dlg` 样式，元素各自独立，因此 `z-index` 严格分层：FAB 70 < 导航 80 < 顶栏 90 < 遮罩 110 < 对话框 120 < Snackbar 130。
+- **解析入口有两个且等价**：`#btnParse`（输入卡 `.card-foot` 内的 filled 主按钮）随 `#editCard` 的 `hidden` 自然显隐；`#fab`（右下角悬浮）由 `setView()` / `showResult()` / `showEdit()` 里的 `fab.hidden` 单独控制。两者都只调 `parseArticle()`，维护时不要只改其中一条显隐逻辑。
 
 ---
 
@@ -181,6 +182,8 @@ mq.addEventListener('change', () => { if(settings.theme === 'system') applyTheme
 ```
 
 `.icon-btn`（40px 圆形）、`.fab`（56px 高、16px 圆角、带阴影）、`.seg`（分段控件，`button.sel` 选中态）、`.row`（设置页整行可点项，带 hover 遮罩）、`.switch` / `.radio-row`（原生控件 + 自绘轨道，**真实 input 用 `opacity:0;width:0` 隐藏但保留可访问性**）。
+
+> **`.sw-thumb` 尺寸不变式**：未选中 `16×16`、选中 `24×24`，两个状态的 `width` 与 `height` 必须成对修改。thumb 靠 `top:50% + translateY(-50%)` 垂直居中、`left` 控制水平位置；只改 `width` 会让 `border-radius:50%` 把正圆拉成椭圆（`HTMLver beta 0.4` 已修复，见 §8.2 对照）。
 
 hover 效果统一用伪元素遮罩，不用 `filter` 或改 `background`：
 
@@ -655,6 +658,7 @@ init()
 | `#themeBtn` | click | 浅 ↔ 深切换（覆盖 `settings.theme`） |
 | `input[name=theme]` | change | 三态单选 |
 | `#fab` | click | `parseArticle()` |
+| `#btnParse` | click | `parseArticle()` —— 输入卡片内的「解析文章」确认主按钮，与 `#fab` 双入口共用同一函数 |
 | `#btnEdit` | click | `parsed=false; showEdit(); ta.focus()` |
 | `#btnClear` | click | 清空文本与草稿 |
 | `#btnSample` | click | 填入 SAMPLE → 解析 |
@@ -769,11 +773,11 @@ const persistMy = () => LS.set(K.myKey, myData);
 
 ### 7.7 版本号
 
-版本号格式固定为 `<技术栈> <阶段> <主>.<次>`，当前为 `HTMLver beta 0.2`。
+版本号格式固定为 `<技术栈> <阶段> <主>.<次>`，当前为 `HTMLver beta 0.4`。
 
 **需要同步改的四处**（少一处就会不一致）：
 
-1. 设置页「关于」卡片末行：`浔雨浮词 FloatIn · HTMLver beta 0.2 · ...`
+1. 设置页「关于」卡片末行：`浔雨浮词 FloatIn · HTMLver beta 0.4 · ...`
 2. `README.md` 顶部与 §7 版本历史表
 3. `TECHNICAL.md` 顶部
 4. `CONTEXT.md` §2「项目事实」与 §3 变更记录
@@ -789,7 +793,7 @@ const persistMy = () => LS.set(K.myKey, myData);
 
 ### 7.8 加新语言支持（未实现，改造清单）
 
-> 多语言是项目既定方向，但 `HTMLver beta 0.2` **只有英语**。以下是把"仅英语"改成"多语言"需要动的地方 —— 不是改一个正则就完事。
+> 多语言是项目既定方向，但 `HTMLver beta 0.4` **只有英语**。以下是把"仅英语"改成"多语言"需要动的地方 —— 不是改一个正则就完事。
 
 **① 分词器（`tokenize`）**
 
@@ -865,6 +869,7 @@ fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + word)
 | 生词本的释义不随重新查词更新 | `addWord` 时快照存入 `gloss`/`phonetic`，之后不回填 | 需要更新则「移出 → 重新加入」 |
 | 同一词不同变体各占一条 | `base` 是规范化后的键，`well-known` 与 `wellknown` 是不同 base | 变体链只用于查词，不用于归一化（避免误合并） |
 | `STOP` 集合较大（约 180 词） | 内联常量 | 若需维护，考虑改成数组并注释分组 |
+| 开关选中后滑块呈椭圆（**已修复于 `HTMLver beta 0.4`**） | `.sw-thumb` 选中规则只写了 `width:24px`，`height` 仍继承 `16px`，`border-radius:50%` 因此渲染成椭圆 | 补 `height:24px`；尺寸不变式见 §3.1，以后勿再只改一个维度 |
 
 ### 8.3 兼容性
 

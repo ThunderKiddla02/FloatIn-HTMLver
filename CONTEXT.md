@@ -2,7 +2,7 @@
 
 > **用途**：把 §3 里的整段提示词复制到新会话的第一条消息里，助手即可在不重新摸索的情况下继续开发，避免"上下文丢失 → 重新读文件 → 理解偏差 → 改坏代码"。
 >
-> **当前版本**：`HTMLver beta 0.2`（2026-12-10）
+> **当前版本**：`HTMLver beta 0.4`（2026-12-10）
 
 ---
 
@@ -45,7 +45,7 @@
 ## 2. 项目速记（30 秒版本）
 
 - 名字：**浔雨浮词 FloatIn**，前身「英语生词本 WordBook」
-- 版本：**`HTMLver beta 0.2`**，格式 `<技术栈> <阶段> <主>.<次>`，必须带技术栈前缀
+- 版本：**`HTMLver beta 0.4`**，格式 `<技术栈> <阶段> <主>.<次>`，必须带技术栈前缀
 - 定位：**多功能多语言词汇辅助记忆工具**（不是"英语文章拆词器"）
 - 现状：HTML 单文件版，**语言仍只支持英语**，多语言在路线图
 - 文件：`floatin.html`（唯一交付物）/ `README.md` / `TECHNICAL.md` / `CONTEXT.md`
@@ -69,11 +69,11 @@
 
 【项目事实】
 - 名称：浔雨浮词 FloatIn（前身「英语生词本 WordBook」，2026-12-10 改名）
-- 版本：HTMLver beta 0.2
-- 版本格式：<技术栈> <阶段> <主>.<次>，如 HTMLver beta 0.2 / Desktopver 1.0
+- 版本：HTMLver beta 0.4
+- 版本格式：<技术栈> <阶段> <主>.<次>，如 HTMLver beta 0.4 / Desktopver 1.0
   → 项目会并行维护多个技术栈版本，任何地方提到版本都必须带技术栈前缀
 - 定位：多功能多语言词汇辅助记忆工具
-  → 但当前 HTMLver beta 0.2 只支持英语；多语言是路线图，不是已实现
+  → 但当前 HTMLver beta 0.4 只支持英语；多语言是路线图，不是已实现
 - 形态：单个 floatin.html，零依赖、零构建、双击即用
 - 技术栈：原生 HTML5 + CSS3 + JavaScript（ES2020+），无框架、无 npm、无打包、无外部 CSS/JS/字体/图片
 - 唯一外部请求：https://api.dictionaryapi.dev/api/v2/entries/en/{word}（免 key，CORS 开放）
@@ -117,7 +117,7 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
     并在 950ms 后摘类；必须尊重 @media (prefers-reduced-motion:reduce) 的 !important 降级
 11. 品牌与版本标识固定四处：<title> / 顶栏标题 / 设置页「关于」/ 导出 JSON 的 app 字段；
     内部 CSS 类名、函数名、K 对象键名一律不改
-12. 版本号引用必须带技术栈前缀（HTMLver beta 0.2），单独说 "0.2" 是无效引用
+12. 版本号引用必须带技术栈前缀（HTMLver beta 0.4），单独说 "0.4" 是无效引用
 13. 不要假装已支持多语言：改语言相关代码前先读 TECHNICAL.md §7.8 的改造清单
 
 【已知坑（别当 bug 修）】
@@ -158,6 +158,8 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
 | 2026-11-25 | v1.2（前身） | 全站动画 + 按页面分类开关 + prefers-reduced-motion 降级 | CSS 动画区、applyAnimFlags/playAnim、设置页 |
 | 2026-12-10 | 文档 | 项目文档拆分为 README / TECHNICAL / CONTEXT 三份 | 仅文档 |
 | 2026-12-10 | **HTMLver beta 0.2** | **品牌重塑**：更名「浔雨浮词 FloatIn」；确立 `<技术栈> <阶段> <主>.<次>` 版本体系；定位扩展为多语言词汇辅助记忆工具；导出格式 `app:"floatin"`、`version:3`；文件改名 `floatin.html` | `<title>`、`.appbar-title`、设置页「关于」、导出 `app`/`version`、三份文档 |
+| 2026-12-10 | **HTMLver beta 0.3** | 输入卡片新增「**解析文章**」确认主按钮（与右下角 FAB 双入口，共用 `parseArticle()`）；同步改写 textarea placeholder 指引 | `floatin.html`（`#editCard .card-foot`、`#ta` placeholder、`bind()`）、README §2.2/§3.1/§7.1、TECHNICAL §0/§1/§5、四处版本号 |
+| 2026-12-10 | **HTMLver beta 0.4** | 修复开关选中态圆形滑块被拉成椭圆：`.sw-thumb` 选中规则补 `height:24px`（原 `width:24px` / `height:16px`） | `floatin.html` CSS 开关规则、TECHNICAL §3.1 尺寸不变式、README §7.1、四处版本号 |
 
 ---
 
@@ -177,6 +179,7 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
 | 8 | 查词结果离线缓存批量预取 / 导入导出释义缓存 | 弱网可用 | 中：体积会涨 |
 | 9 | 文章历史支持重命名与全文搜索 | 多篇管理 | 低 |
 | 10 | 一键复制生词表 / 分享为纯文本 / 导出 Anki | 便于交流 | 低 |
+| 11 | 窄屏（≤600px）让 `#btnParse` 独占一行并拉满宽度 | 输入卡底部换行更整齐、主按钮更醒目（`HTMLver beta 0.3` 实测 375px 下按钮与「清空」同排第二行，功能正常但视觉偏弱） | 低：一条 `@media(max-width:600px)` 规则；需同步 TECHNICAL §3.3 断点表 |
 
 ---
 
