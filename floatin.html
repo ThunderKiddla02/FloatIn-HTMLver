@@ -101,6 +101,7 @@ button{font-family:inherit;color:inherit}
 .btn:disabled::before{display:none}
 
 .icon-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--on-surface-variant);cursor:pointer;position:relative;overflow:hidden}
+.icon-btn[hidden]{display:none}
 .icon-btn svg{width:22px;height:22px}
 .icon-btn::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
 .icon-btn:hover::before{opacity:.08}
@@ -157,6 +158,12 @@ button{font-family:inherit;color:inherit}
 
 .group-title{font-size:13px;font-weight:700;color:var(--primary);margin:22px 4px 10px;letter-spacing:.4px}
 .hint{font-size:12.5px;color:var(--on-surface-variant);line-height:1.7}
+
+/* ============ 查词 ============ */
+.lk-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lk-input{flex:1;min-width:150px;height:40px;border:1px solid var(--outline-variant);border-radius:20px;padding:0 18px;background:var(--surface-container-lowest);color:var(--on-surface);font:inherit;font-size:15px;outline:0;transition:border-color .15s,box-shadow .15s}
+.lk-input:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.lk-input::placeholder{color:var(--on-surface-variant)}
 
 /* ============ 阅读（文章） ============ */
 #ta{width:100%;min-height:210px;resize:vertical;border:1px solid var(--outline-variant);border-radius:12px;padding:14px;background:var(--surface-container-lowest);color:var(--on-surface);font-size:15px;line-height:1.9;outline:0;transition:border-color .15s,box-shadow .15s}
@@ -324,6 +331,7 @@ html[data-dlg-anim="off"] .fab{animation:none}
 <!-- 侧边导航（横屏/宽屏） -->
 <nav class="rail">
   <button class="nav-item rip" data-view="reader"><span class="nav-pill"><span data-icon="article"></span></span>文章</button>
+  <button class="nav-item rip" data-view="lookup"><span class="nav-pill"><span data-icon="search"></span></span>查词</button>
   <button class="nav-item rip" data-view="vocab"><span class="nav-pill"><span data-icon="bookmark"></span><span class="badge" id="railBadge" hidden></span></span>生词本</button>
   <button class="nav-item rip" data-view="settings"><span class="nav-pill"><span data-icon="settings"></span></span>设置</button>
 </nav>
@@ -418,6 +426,22 @@ html[data-dlg-anim="off"] .fab{animation:none}
     </div>
   </section>
 
+  <!-- ============ 查词 ============ -->
+  <section class="view" id="view-lookup">
+    <div class="card">
+      <div class="card-head">
+        <span class="t"><span data-icon="search"></span>查单词</span>
+      </div>
+      <p class="hint" style="margin:0 0 14px">不读文章也能查词：输入一个英文单词，会打开与阅读时相同的释义卡片，可直接加入生词本。</p>
+      <div class="lk-row">
+        <input id="lookupInput" class="lk-input" type="text" placeholder="例如 reluctant / well-known" autocomplete="off" spellcheck="false" aria-label="要查询的单词">
+        <button class="btn filled rip" id="btnLookup"><span data-icon="search"></span>查词</button>
+      </div>
+      <p class="hint" id="lookupHint" style="margin:12px 0 0;color:var(--error)" hidden></p>
+      <p class="hint" style="margin:14px 0 0">只支持单个英文单词（可含连字符或撇号）；词组、句子请用文章解析。手动查的词没有原文语境，生词本里不会显示上下文。查不到时，释义卡片下方有在线词典链接。</p>
+    </div>
+  </section>
+
   <!-- ============ 设置 ============ -->
   <section class="view" id="view-settings">
     <p class="group-title">外观</p>
@@ -477,7 +501,7 @@ html[data-dlg-anim="off"] .fab{animation:none}
         · 解析过的文章自动存入<b>文章历史</b>（最多 30 篇），可随时再次载入。生词本与历史等数据仅保存在<b>本设备浏览器</b>（localStorage）中，不会上传服务器，请定期导出 JSON 备份。<br>
         · 支持竖屏、横屏与宽屏布局：窄屏使用底部导航，宽屏自动切换为侧边导航栏。
       </p>
-      <p class="hint" style="margin:12px 0 2px;color:var(--outline)">浔雨浮词 FloatIn · HTMLver beta 0.4 · Material Design 风格 · 单文件网页应用</p>
+      <p class="hint" style="margin:12px 0 2px;color:var(--outline)">浔雨浮词 FloatIn · HTMLver beta 1.0 · Material Design 风格 · 单文件网页应用</p>
     </div>
   </section>
 
@@ -486,6 +510,7 @@ html[data-dlg-anim="off"] .fab{animation:none}
 <!-- 底部导航（竖屏/窄屏） -->
 <nav class="bottomnav">
   <button class="nav-item rip active" data-view="reader"><span class="nav-pill"><span data-icon="article"></span></span>文章</button>
+  <button class="nav-item rip" data-view="lookup"><span class="nav-pill"><span data-icon="search"></span></span>查词</button>
   <button class="nav-item rip" data-view="vocab"><span class="nav-pill"><span data-icon="bookmark"></span><span class="badge" id="bottomBadge" hidden></span></span>生词本</button>
   <button class="nav-item rip" data-view="settings"><span class="nav-pill"><span data-icon="settings"></span></span>设置</button>
 </nav>
@@ -1012,6 +1037,21 @@ function renderError(){
 function openDlg(){ dlg.classList.add('open'); scrim.classList.add('show'); }
 function closeDlg(){ dlg.classList.remove('open'); scrim.classList.remove('show'); cur = null; reqId++; }
 
+/* 查词页入口：手动输入单词 → 复用与阅读分词完全相同的 openWord() 链路 */
+function doLookup(){
+  const raw = $('#lookupInput').value.trim();
+  const hint = $('#lookupHint');
+  const fail = msg => { hint.textContent = msg; hint.hidden = false; };
+  if(!raw){ fail('请输入要查询的单词'); return; }
+  const toks = tokenize(raw);
+  if(toks.length !== 1 || toks[0].raw !== raw){
+    fail('请输入单个英文单词（可含连字符或撇号），不要输入词组、句子或标点');
+    return;
+  }
+  hint.hidden = true; hint.textContent = '';
+  openWord(norm(raw), raw, '');
+}
+
 function openWord(base, raw, ctx){
   cur = {base, raw: raw || base, ctx: ctx || '', entry: null};
   dlgWord.textContent = cur.raw;
@@ -1110,6 +1150,10 @@ function bind(){
   // 导航
   $$('.nav-item').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   $('#btnGoRead').addEventListener('click', () => setView('reader'));
+
+  // 查词
+  $('#btnLookup').addEventListener('click', doLookup);
+  $('#lookupInput').addEventListener('keydown', e => { if(e.key === 'Enter') doLookup(); });
 
   // 主题
   $('#themeBtn').addEventListener('click', () => {

@@ -1,6 +1,6 @@
 # 浔雨浮词 FloatIn · 技术文档（HTMLver）
 
-> 对应 **`HTMLver beta 0.4`**（2026-12-10）· 单文件 `floatin.html`
+> 对应 **`HTMLver beta 1.0`**（2026-12-10）· 单文件 `floatin.html`
 > 面向维护者：技术选型、架构分层、关键实现、扩展方式、已知坑。
 > 使用方法见 [README.md](README.md)；换会话继续开发见 [CONTEXT.md](CONTEXT.md)。
 
@@ -11,8 +11,8 @@
 | 项 | 值 |
 |---|---|
 | 产品名 | **浔雨浮词 FloatIn** —— 多功能多语言词汇辅助记忆工具 |
-| 本文档对应版本 | **`HTMLver beta 0.4`**（版本体系见 §0.1） |
-| 交付形态 | 单个 `floatin.html`（1404 行 / 约 76 KB），HTML + CSS + JS 全内联 |
+| 本文档对应版本 | **`HTMLver beta 1.0`**（版本体系见 §0.1） |
+| 交付形态 | 单个 `floatin.html`（1448 行 / 约 79 KB），HTML + CSS + JS 全内联 |
 | 技术栈 | 原生 HTML5 / CSS3 / JavaScript（ES2020+），**无框架、无构建、无 npm、无外部资源** |
 | 外部依赖 | 仅 1 个运行时 HTTP 接口：`https://api.dictionaryapi.dev/api/v2/entries/en/{word}` |
 | 语言支持 | **仅英语**（多语言为路线图，改造清单见 §7.8） |
@@ -30,14 +30,14 @@
 
 ```
 <技术栈标识> <阶段> <主>.<次>
-   HTMLver      beta    0.2     ← 当前
+   HTMLver      beta    1.0     ← 当前
    Desktopver           1.0     ← 规划中（稳定版省略阶段）
 ```
 
 | 规则 | 说明 |
 |---|---|
 | 格式 | `技术栈` + `阶段`（alpha / beta / 稳定则省略）+ `主.次` |
-| 引用 | 任何时候提到版本都必须带技术栈前缀，`0.2` 单独出现是无效引用 |
+| 引用 | 任何时候提到版本都必须带技术栈前缀，`1.0` 单独出现是无效引用 |
 | 命名 | 技术栈标识以 `ver` 结尾（`HTMLver` / `Desktopver` / `Mobilever` / `Serverver`） |
 | 显示位置 | 设置页「关于」卡片、`README.md` 顶部与版本历史、本文件顶部、`CONTEXT.md` §2/§3/§4 |
 | 变更时机 | 新增功能模块、品牌重塑、版本体系调整、语言能力落地时升主版本；修 bug、微调交互升次版本 |
@@ -52,7 +52,7 @@
 |---|---|---|
 | `<title>` | 改为「浔雨浮词 · FloatIn」 | 品牌可见处 |
 | 顶栏 `.appbar-title` | 改为「浔雨浮词」 | 品牌可见处 |
-| 设置页「关于」 | 改为 `浔雨浮词 FloatIn · HTMLver beta 0.2` | 版本唯一权威显示处 |
+| 设置页「关于」 | 改为 `浔雨浮词 FloatIn · HTMLver beta 0.2`（当时的版本号，现为 `HTMLver beta 1.0`） | 版本唯一权威显示处 |
 | 导出 JSON 的 `app` | `'wordbook'` → `'floatin'`，`version: 2 → 3` | 导入端不校验该字段，旧备份仍可导入 |
 | **localStorage 键名 `wb:`** | **不改** | 改了等于让所有用户丢数据。见下方警告 |
 | CSS 类名 / 函数名 / `K` 对象键名 | **不改** | 内部实现，改名只有风险没有收益 |
@@ -71,13 +71,14 @@
 <head>
   <meta> charset / viewport / color-scheme / theme-color
   <link rel="icon">  data:image/svg+xml 内联 SVG favicon
-  <style>  ← 约 300 行 CSS，见 §3
+  <style>  ← 约 310 行 CSS，见 §3
 <body>
   <header class="appbar">            固定顶栏（标题 + 主题按钮）
   <nav class="rail">                 宽屏侧边导航（≥840px）
   <main id="main"><div class="wrap">
     <section id="view-reader">       文章页（输入卡 / 历史卡 / 结果卡）
     <section id="view-vocab">        生词本页
+    <section id="view-lookup">      查词页（单输入框 + 校验提示）
     <section id="view-settings">    设置页
   </div></main>
   <nav class="bottomnav">            窄屏底部导航（<840px）
@@ -86,7 +87,7 @@
   <div id="cfScrim"> + <div id="cfDlg"> 确认框
   <div id="snack">                   Snackbar
   <noscript>
-  <script>  ← 约 870 行 JS，见 §4
+  <script>  ← 约 890 行 JS，见 §4
 ```
 
 DOM 层级与定位：
@@ -111,6 +112,7 @@ body（overflow:hidden，高度 100%）
 - `.view` 用 `display:none` 切换（而非 `visibility`），保证隐藏视图不占布局、不参与动画。
 - 两套弹层（查词 `#dlg` / 确认 `#cfDlg`）共用同一套 `.overlay-scrim` 与 `.dlg` 样式，元素各自独立，因此 `z-index` 严格分层：FAB 70 < 导航 80 < 顶栏 90 < 遮罩 110 < 对话框 120 < Snackbar 130。
 - **解析入口有两个且等价**：`#btnParse`（输入卡 `.card-foot` 内的 filled 主按钮）随 `#editCard` 的 `hidden` 自然显隐；`#fab`（右下角悬浮）由 `setView()` / `showResult()` / `showEdit()` 里的 `fab.hidden` 单独控制。两者都只调 `parseArticle()`，维护时不要只改其中一条显隐逻辑。
+- **四个视图共用一套命名约定**：rail 与 bottomnav 各有一组 `.nav-item[data-view]`，`setView(v)` 用 `id="view-" + v` 找对应 `.view`。新增视图要同时在两处导航加按钮；`fab.hidden = !(v === 'reader' && !parsed)` 让非文章页自动隐藏悬浮按钮，无需为新视图单独写显隐逻辑。
 
 ---
 
@@ -161,14 +163,15 @@ mq.addEventListener('change', () => { if(settings.theme === 'system') applyTheme
 | 1 | MD3 令牌 | `:root` / `[data-theme="dark"]` |
 | 2 | 基础 | `*{box-sizing}` `html` `body` `svg` `button` `::selection` `::-webkit-scrollbar*` `:focus-visible` |
 | 3 | 顶栏 / 导航 | `.appbar` `.appbar-title` `.rail` `.bottomnav` `.nav-item` `.nav-pill` `.badge` `#main` `.wrap` `.view` |
-| 4 | 通用组件 | `.btn`(+`.filled/.tonal/.outlined/.text`) `.icon-btn` `.fab` `.rip` `.ripple` `.card` `.card-head` `.seg` `.switch` `.sw-track/.sw-thumb` `.radio-row` `.r-dot` `.row` `.lin-prog` `.group-title` `.hint` |
-| 5 | 阅读页 | `#ta` `.card-foot` `.toolbar` `#counts` `.seg-row` `.sw-group` `#readerSplit` `.panel` `.para` `.tok` `.wchip` `.notice` |
-| 6 | 生词本 | `.searchbar` `.vocab-toolbar` `#vocabStats` `#vocabBar` `.vcard` `.v-*` `.m-badge` `mark` `.empty` |
-| 7 | 历史 | `.hist-card` `.hist-row` `.h-*` |
-| 8 | 设置 | `.set-card` |
-| 9 | 对话框 | `.overlay-scrim` `.dlg` `.dlg-head/-body/-links/-foot` `.pos-block/.pos-chip` `.chip-link` `.dlg-msg` `#cfDlg` |
-| 10 | Snackbar | `#snack` `#snackMsg` `#snackAct` |
-| 11 | 动画 | `@keyframes viewIn/itemIn/fabIn` + 各页 stagger 规则 |
+| 4 | 通用组件 | `.btn`(+`.filled/.tonal/.outlined/.text`) `.icon-btn` `.icon-btn[hidden]` `.fab` `.fab[hidden]` `.rip` `.ripple` `.card` `.card-head` `.seg` `.switch` `.sw-track/.sw-thumb` `.radio-row` `.r-dot` `.row` `.lin-prog` `.group-title` `.hint` |
+| 5 | **查词** | `.lk-row` `.lk-input`(+`:focus` / `::placeholder`) |
+| 6 | 阅读（文章） | `#ta` `.card-foot` `.toolbar` `#counts` `.seg-row` `.sw-group` `#readerSplit` `.panel` `.para` `.tok` `.wchip` `.notice` |
+| 7 | 生词本 | `.searchbar` `.vocab-toolbar` `#vocabStats` `#vocabBar` `.vcard` `.v-*` `.m-badge` `mark` `.empty` |
+| 8 | 文章历史 | `.hist-card` `.hist-row` `.h-*` |
+| 9 | 设置 | `.set-card` |
+| 10 | 对话框 | `.overlay-scrim` `.dlg` `.dlg-head/-body/-links/-foot` `.pos-block/.pos-chip` `.chip-link` `.dlg-msg` `#cfDlg` |
+| 11 | Snackbar | `#snack` `#snackMsg` `#snackAct` |
+| 12 | 动画 | `@keyframes viewIn/itemIn/fabIn` + 各页 stagger 规则 |
 
 ### 3.1 按钮体系
 
@@ -290,6 +293,24 @@ html[data-dlg-anim="off"] .fab{animation:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 ```
 
+### 3.5 查词页样式（`HTMLver beta 1.0` 新增）
+
+查词页只新增两条规则，其余复用 `.card` / `.card-head` / `.btn.filled` / `.hint`：
+
+```css
+.lk-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lk-input{flex:1;min-width:150px;height:40px;border:1px solid var(--outline-variant);
+          border-radius:20px;padding:0 18px;background:var(--surface-container-lowest);
+          color:var(--on-surface);font:inherit;font-size:15px;outline:0;
+          transition:border-color .15s,box-shadow .15s}
+.lk-input:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.lk-input::placeholder{color:var(--on-surface-variant)}
+```
+
+- `flex-wrap:wrap` + `min-width:150px` 让 375px 窄屏下输入框与按钮自动换行，不溢出卡片。
+- 颜色全部走令牌（`--surface-container-lowest` / `--on-surface` / `--primary`），深浅色自动适配，**不需要**额外写 `[data-theme="dark"]` 覆盖。
+- 校验提示 `#lookupHint` 用内联 `color:var(--error)` + `hidden` 属性显隐；`.hint` 没有 `display` 声明，UA 的 `[hidden]{display:none}` 能正常生效 —— 这与 `.icon-btn` 的情况不同（见 §8.2）。
+
 ---
 
 ## 4. JavaScript 架构
@@ -308,7 +329,7 @@ html[data-dlg-anim="off"] .fab{animation:none}
 ├─ 历史        makeTitle saveToHistory renderHistory clearHistory
 ├─ 生词        addWord removeWord toggleMastered updateBadge highlightCtx vocabCard renderVocab
 ├─ 词典        processEntry pruneCache defsHTML lookup renderEntry renderError
-├─ 对话框      openDlg closeDlg openWord syncDlgButtons
+├─ 对话框      openDlg closeDlg doLookup openWord syncDlgButtons
 ├─ 弹层        confirmDlg closeCf toast
 ├─ 主题        mq applyTheme
 ├─ 动画        applyAnimFlags playAnim
@@ -627,6 +648,7 @@ function setView(v){
 - 导航按钮和 `.view` 靠 `data-view` / `id="view-xxx"` 的命名约定关联。
 - `settings.anim` 的四个键（`reader/vocab/settings/dialog`）**刻意与视图名同名**，所以 `settings.anim[v]` 可以直接索引。
 - `fab` 只在「文章页 + 未解析」时显示；`showResult()` 里也会 `fab.hidden = true`。
+- **新增视图无需改 `setView()`**：`HTMLver beta 1.0` 增加 `lookup` 时只补了两处导航按钮与 `#view-lookup`，命名约定和 FAB 显隐条件自动生效。`settings.anim` 只有 `reader/vocab/settings/dialog` 四键，`settings.anim.lookup` 为 `undefined` → 查词页**不播 stagger**；但 `.view.active` 的整页 `viewIn` 入场动画是 CSS 层的，不受开关影响，照常播放。这是有意的：查词页只有一张卡片，不需要逐项入场，也没有为此新增设置项。
 
 ### 4.10 初始化顺序
 
@@ -659,6 +681,8 @@ init()
 | `input[name=theme]` | change | 三态单选 |
 | `#fab` | click | `parseArticle()` |
 | `#btnParse` | click | `parseArticle()` —— 输入卡片内的「解析文章」确认主按钮，与 `#fab` 双入口共用同一函数 |
+| `#btnLookup` | click | `doLookup()` —— 查词页：校验单个英文单词后调 `openWord()` |
+| `#lookupInput` | keydown `Enter` | 同上（回车即查，不提交表单） |
 | `#btnEdit` | click | `parsed=false; showEdit(); ta.focus()` |
 | `#btnClear` | click | 清空文本与草稿 |
 | `#btnSample` | click | 填入 SAMPLE → 解析 |
@@ -773,14 +797,14 @@ const persistMy = () => LS.set(K.myKey, myData);
 
 ### 7.7 版本号
 
-版本号格式固定为 `<技术栈> <阶段> <主>.<次>`，当前为 `HTMLver beta 0.4`。
+版本号格式固定为 `<技术栈> <阶段> <主>.<次>`，当前为 `HTMLver beta 1.0`。
 
 **需要同步改的四处**（少一处就会不一致）：
 
-1. 设置页「关于」卡片末行：`浔雨浮词 FloatIn · HTMLver beta 0.4 · ...`
+1. 设置页「关于」卡片末行：`浔雨浮词 FloatIn · HTMLver beta 1.0 · ...`
 2. `README.md` 顶部与 §7 版本历史表
 3. `TECHNICAL.md` 顶部
-4. `CONTEXT.md` §2「项目事实」与 §3 变更记录
+4. `CONTEXT.md` §2「项目速记」、§3「项目事实」、§4 变更记录
 
 **升级规则**：
 
@@ -793,7 +817,7 @@ const persistMy = () => LS.set(K.myKey, myData);
 
 ### 7.8 加新语言支持（未实现，改造清单）
 
-> 多语言是项目既定方向，但 `HTMLver beta 0.4` **只有英语**。以下是把"仅英语"改成"多语言"需要动的地方 —— 不是改一个正则就完事。
+> 多语言是项目既定方向，但 `HTMLver beta 1.0` **只有英语**。以下是把"仅英语"改成"多语言"需要动的地方 —— 不是改一个正则就完事。
 
 **① 分词器（`tokenize`）**
 
@@ -851,11 +875,11 @@ fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + word)
 
 | 问题 | 说明 | 缓解 |
 |---|---|---|
-| **全局作用域** | 无模块系统，870 行 JS 共享一个作用域 | 新增标识符前先全局搜索；避免 `a` `b` `t` `s` 这类短名 |
+| **全局作用域** | 无模块系统，890 行 JS 共享一个作用域 | 新增标识符前先全局搜索；避免 `a` `b` `t` `s` 这类短名 |
 | **`innerHTML` 渲染** | 所有列表渲染都用字符串拼接 | **用户数据必须 `esc()`**；只有 `highlightCtx` 允许受控 HTML |
 | **全量重渲染** | `renderReader()` 会重建所有词按钮 | 单词操作时每次全量重建；长文可优化为局部改 class |
 | **无路由** | 刷新回到文章页（草稿恢复后重新解析） | 状态全在 localStorage，可接受 |
-| **单文件体积** | 约 76 KB，继续加功能会膨胀 | 保持"零依赖"定位，不做代码分割 |
+| **单文件体积** | 约 79 KB，继续加功能会膨胀 | 保持"零依赖"定位，不做代码分割 |
 | **仅支持英语** | `tokenize` 正则、`STOP`、`lookup` 的 `/en/` 端点、`SITES` 全部写死英语 | 多语言是既定方向，改造清单见 §7.8 |
 | **品牌标识分散** | 名称/版本散落在 `<title>`、顶栏、设置页「关于」、导出 `app` 字段 | 改名时逐处核对 §0.2 表格；**`wb:` 键名永不改** |
 
@@ -870,6 +894,8 @@ fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + word)
 | 同一词不同变体各占一条 | `base` 是规范化后的键，`well-known` 与 `wellknown` 是不同 base | 变体链只用于查词，不用于归一化（避免误合并） |
 | `STOP` 集合较大（约 180 词） | 内联常量 | 若需维护，考虑改成数组并注释分组 |
 | 开关选中后滑块呈椭圆（**已修复于 `HTMLver beta 0.4`**） | `.sw-thumb` 选中规则只写了 `width:24px`，`height` 仍继承 `16px`，`border-radius:50%` 因此渲染成椭圆 | 补 `height:24px`；尺寸不变式见 §3.1，以后勿再只改一个维度 |
+| `.icon-btn[hidden]` 元素仍可见（**已修复于 `HTMLver beta 1.0`**） | `.icon-btn{display:inline-flex}` 是作者样式，优先级压过 UA 的 `[hidden]{display:none}`；波及 `#dlgStar` 与 `#btnSearchClear` | 补 `.icon-btn[hidden]{display:none}`，与既有 `.fab[hidden]` 补丁同理 |
+| 手动查词加入的生词没有上下文 | `doLookup()` 以 `ctx:''` 调用 `openWord()`，`vocabCard()` 只在 `w.context` 非空时渲染语境行 | 有意为之：手动查词没有原文句子，卡片自动省略该行，CSV 对应列也为空 |
 
 ### 8.3 兼容性
 
@@ -910,7 +936,8 @@ fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + word)
 | | `lookup(base)` | 变体链 + 缓存 + 竞态防护 |
 | | `renderEntry(entry,id)` | 音标幂等包裹 + 释义 HTML |
 | | `pruneCache()` | 400 → 350 |
-| 对话框 | `openWord(base,raw,ctx)` | 建上下文 → 开窗 → 查词 |
+| 对话框 | `doLookup()` | 查词页入口：`tokenize()` 校验单单词 → `openWord(norm(raw), raw, '')` |
+| | `openWord(base,raw,ctx)` | 建上下文 → 开窗 → 查词 |
 | | `syncDlgButtons()` | 按收藏态切主按钮与星标 |
 | 弹层 | `confirmDlg(t,m,ok,cb)` | 确认框 |
 | | `toast(msg,actLabel,actFn,ms)` | Snackbar（可撤销） |

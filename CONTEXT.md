@@ -2,7 +2,7 @@
 
 > **用途**：把 §3 里的整段提示词复制到新会话的第一条消息里，助手即可在不重新摸索的情况下继续开发，避免"上下文丢失 → 重新读文件 → 理解偏差 → 改坏代码"。
 >
-> **当前版本**：`HTMLver beta 0.4`（2026-12-10）
+> **当前版本**：`HTMLver beta 1.0`（2026-12-10）
 
 ---
 
@@ -45,7 +45,7 @@
 ## 2. 项目速记（30 秒版本）
 
 - 名字：**浔雨浮词 FloatIn**，前身「英语生词本 WordBook」
-- 版本：**`HTMLver beta 0.4`**，格式 `<技术栈> <阶段> <主>.<次>`，必须带技术栈前缀
+- 版本：**`HTMLver beta 1.0`**，格式 `<技术栈> <阶段> <主>.<次>`，必须带技术栈前缀
 - 定位：**多功能多语言词汇辅助记忆工具**（不是"英语文章拆词器"）
 - 现状：HTML 单文件版，**语言仍只支持英语**，多语言在路线图
 - 文件：`floatin.html`（唯一交付物）/ `README.md` / `TECHNICAL.md` / `CONTEXT.md`
@@ -69,11 +69,11 @@
 
 【项目事实】
 - 名称：浔雨浮词 FloatIn（前身「英语生词本 WordBook」，2026-12-10 改名）
-- 版本：HTMLver beta 0.4
-- 版本格式：<技术栈> <阶段> <主>.<次>，如 HTMLver beta 0.4 / Desktopver 1.0
+- 版本：HTMLver beta 1.0
+- 版本格式：<技术栈> <阶段> <主>.<次>，如 HTMLver beta 1.0 / Desktopver 1.0
   → 项目会并行维护多个技术栈版本，任何地方提到版本都必须带技术栈前缀
 - 定位：多功能多语言词汇辅助记忆工具
-  → 但当前 HTMLver beta 0.4 只支持英语；多语言是路线图，不是已实现
+  → 但当前 HTMLver beta 1.0 只支持英语；多语言是路线图，不是已实现
 - 形态：单个 floatin.html，零依赖、零构建、双击即用
 - 技术栈：原生 HTML5 + CSS3 + JavaScript（ES2020+），无框架、无 npm、无打包、无外部 CSS/JS/字体/图片
 - 唯一外部请求：https://api.dictionaryapi.dev/api/v2/entries/en/{word}（免 key，CORS 开放）
@@ -84,16 +84,19 @@
 - 图标：内联 Material Icons 的 SVG path，存于 I 常量表，icon(name,size) 动态注入
 
 【代码地图】
-HTML 骨架：appbar(64px fixed) / nav.rail(88px) / main#main(滚动容器) > .wrap > 三个 section.view /
+HTML 骨架：appbar(64px fixed) / nav.rail(88px) / main#main(滚动容器) > .wrap > 四个 section.view /
            nav.bottomnav(80px) / button#fab / #scrim+#dlg(查词) / #cfScrim+#cfDlg(确认) / #snack
+           四视图：#view-reader(文章) / #view-vocab(生词本) / #view-lookup(查词) / #view-settings(设置)
 JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 → 元素引用 →
-           解析 → 历史 → 生词 → 词典 → 对话框 → 弹层 → 主题 → 动画 → 视图 → 事件 → 初始化
+           解析 → 历史 → 生词 → 词典 → 对话框(openDlg/closeDlg/doLookup/openWord) →
+           弹层 → 主题 → 动画 → 视图 → 事件 → 初始化
 
 核心数据流：
   输入 → parseArticle() → tokenize/norm/contextFor → P{tokens,blocks,uniq} →
   saveToHistory() → showResult() → buildText()(原文词块) + buildList()(去重词表)
   点词 → openWord() → lookup()(变体链+缓存+reqId 防竞态) → renderEntry()
   收藏 → addWord()/removeWord() → persistWords() → renderReader() + renderVocab() + syncDlgButtons()
+  查词页 → doLookup()(tokenize() 校验单单词) → openWord(norm(raw), raw, '') → 同上查词与收藏链路
 
 状态模型（重要）：
 - words[] 是唯一真源；index(Map<base,item>) 是派生加速索引，二者必须严格同步
@@ -101,6 +104,9 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
 - cur = {base, raw, ctx, entry} 是对话框当前词；closeDlg() 会 cur=null 且 reqId++ 让在途请求作废
 - settings 只做顶层浅合并，settings.anim 单独深合并（兼容旧配置）
 - settings.anim 的四个键 reader/vocab/settings/dialog 刻意与视图名同名
+  → 新增的 lookup 视图无对应键，故不播 stagger；整页 viewIn 入场动画仍由 CSS 提供（有意）
+- 四个视图共用 setView()：rail 与 bottomnav 各有 .nav-item[data-view]，id="view-"+v 关联 .view；
+  fab.hidden 只由 reader+未解析决定，新视图自动隐藏 FAB
 
 【不可违反的约束】
 1. 保持单文件：所有新代码必须内联进 floatin.html，禁止引入外部 CSS/JS/字体/图片/构建步骤
@@ -117,7 +123,7 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
     并在 950ms 后摘类；必须尊重 @media (prefers-reduced-motion:reduce) 的 !important 降级
 11. 品牌与版本标识固定四处：<title> / 顶栏标题 / 设置页「关于」/ 导出 JSON 的 app 字段；
     内部 CSS 类名、函数名、K 对象键名一律不改
-12. 版本号引用必须带技术栈前缀（HTMLver beta 0.4），单独说 "0.4" 是无效引用
+12. 版本号引用必须带技术栈前缀（HTMLver beta 1.0），单独说 "1.0" 是无效引用
 13. 不要假装已支持多语言：改语言相关代码前先读 TECHNICAL.md §7.8 的改造清单
 
 【已知坑（别当 bug 修）】
@@ -125,6 +131,7 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
 - highlightCtx() 对含撇号的词会静默降级为不高亮
 - 设置页「动画」卡片未写 --i（其余三张写了 0/1/2/3），可能是有意
 - 生词本的 gloss/phonetic 是加入时的快照，之后重新查词不回填
+- 手动查词加入的生词 context 为空、词卡不显示语境行（CSV 对应列也空）—— 有意为之，不是数据丢失
 - renderReader() 是全量重建（12k 按钮上限），长文优化空间在此
 - 系统开启「减少动态效果」时所有动画为 none —— 正确行为，不是 bug
 - 自动化测试：Playwright role/text 定位点击会超时，用 page.evaluate(()=>el.click())；
@@ -160,6 +167,7 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
 | 2026-12-10 | **HTMLver beta 0.2** | **品牌重塑**：更名「浔雨浮词 FloatIn」；确立 `<技术栈> <阶段> <主>.<次>` 版本体系；定位扩展为多语言词汇辅助记忆工具；导出格式 `app:"floatin"`、`version:3`；文件改名 `floatin.html` | `<title>`、`.appbar-title`、设置页「关于」、导出 `app`/`version`、三份文档 |
 | 2026-12-10 | **HTMLver beta 0.3** | 输入卡片新增「**解析文章**」确认主按钮（与右下角 FAB 双入口，共用 `parseArticle()`）；同步改写 textarea placeholder 指引 | `floatin.html`（`#editCard .card-foot`、`#ta` placeholder、`bind()`）、README §2.2/§3.1/§7.1、TECHNICAL §0/§1/§5、四处版本号 |
 | 2026-12-10 | **HTMLver beta 0.4** | 修复开关选中态圆形滑块被拉成椭圆：`.sw-thumb` 选中规则补 `height:24px`（原 `width:24px` / `height:16px`） | `floatin.html` CSS 开关规则、TECHNICAL §3.1 尺寸不变式、README §7.1、四处版本号 |
+| 2026-12-10 | **HTMLver beta 1.0** | 新增「查词」视图（第四个导航项）：`doLookup()` 用 `tokenize()` 校验单个英文单词后调 `openWord(norm(raw), raw, '')`，复用查词对话框与收藏链路；新增 `.lk-row/.lk-input` 样式；修复 `.icon-btn[hidden]` 未隐藏 | `floatin.html`（rail/bottomnav、`#view-lookup`、CSS、`doLookup()`、`bind()`）、README §1.2/§3.2/§3.6/§5/§7.1、TECHNICAL §0/§1/§3/§4/§5/§7.7/§8/§9、CONTEXT §3/§4/§6、四处版本号 |
 
 ---
 
@@ -188,6 +196,7 @@ JS 分区顺序：工具 → 图标 → 常量(STOP/SITES/SAMPLE) → 状态 →
 | 我想知道… | 看哪个文件 |
 |---|---|
 | 这软件怎么用？某个按钮是干嘛的？ | `README.md` |
+| 不读文章只想查一个词？ | `README.md` §3.6 |
 | 版本号怎么编？为什么叫 beta 0.2？ | `README.md` §1.1 / `TECHNICAL.md` §0.1 |
 | 某个功能是怎么实现的？函数在哪？ | `TECHNICAL.md` |
 | 怎么加图标 / 加词典 / 加设置项 / 调动画？ | `TECHNICAL.md` §7 扩展指南 |
