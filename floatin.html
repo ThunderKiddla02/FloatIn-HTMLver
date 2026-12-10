@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF8FF">
+<title>浔雨浮词 · FloatIn</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%233F51B5' d='M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z'/></svg>">
+<style>
+/* ============ Material Design 3 令牌 ============ */
+:root{
+  --primary:#3F51B5; --on-primary:#FFFFFF;
+  --primary-container:#DDE1FF; --on-primary-container:#001159;
+  --secondary:#595E71; --secondary-container:#DEE1F9; --on-secondary-container:#161B2C;
+  --tertiary:#715573; --tertiary-container:#FBD7FC; --on-tertiary-container:#2C122E;
+  --surface:#FAF8FF; --on-surface:#1A1B21;
+  --surface-container-lowest:#FFFFFF;
+  --surface-container-low:#F4F2FA;
+  --surface-container:#EEECF6;
+  --surface-container-high:#E8E6F0;
+  --surface-container-highest:#E2E0EA;
+  --on-surface-variant:#45464F;
+  --outline:#767680; --outline-variant:#C6C5D0;
+  --error:#BA1A1A; --on-error:#FFFFFF; --error-container:#FFDAD6; --on-error-container:#410002;
+  --inverse-surface:#2F3037; --inverse-on-surface:#F1F0F7; --inverse-primary:#BAC3FF;
+  --scrim:rgba(0,0,0,.45);
+  --e1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.12);
+  --e2:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.13);
+  --e3:0 4px 8px 3px rgba(0,0,0,.13),0 1px 3px rgba(0,0,0,.3);
+}
+[data-theme="dark"]{
+  --primary:#BAC3FF; --on-primary:#1B2870;
+  --primary-container:#31418F; --on-primary-container:#DDE1FF;
+  --secondary:#C2C6DC; --secondary-container:#434659; --on-secondary-container:#DEE1F9;
+  --tertiary:#D9B9D4; --tertiary-container:#564458; --on-tertiary-container:#FBD7FC;
+  --surface:#121318; --on-surface:#E3E1EC;
+  --surface-container-lowest:#0C0E13;
+  --surface-container-low:#1A1B21;
+  --surface-container:#1E1F25;
+  --surface-container-high:#292A30;
+  --surface-container-highest:#34353B;
+  --on-surface-variant:#C6C5D0;
+  --outline:#90909A; --outline-variant:#45464F;
+  --error:#FFB4AB; --on-error:#690005; --error-container:#93000A; --on-error-container:#FFDAD6;
+  --inverse-surface:#E3E1EC; --inverse-on-surface:#2F3037; --inverse-primary:#3F51B5;
+  --scrim:rgba(0,0,0,.6);
+}
+
+/* ============ 基础 ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{
+  margin:0;height:100%;overflow:hidden;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--surface);color:var(--on-surface);
+  transition:background .25s,color .25s;
+}
+svg{fill:currentColor;flex:none}
+button{font-family:inherit;color:inherit}
+::selection{background:var(--primary-container);color:var(--on-primary-container)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--outline-variant);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ============ 顶栏 / 导航 ============ */
+.appbar{position:fixed;z-index:90;top:0;left:0;right:0;height:64px;background:var(--surface);border-bottom:1px solid var(--outline-variant);display:flex;align-items:center;padding:0 10px;gap:4px}
+.appbar-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;color:var(--primary);margin-left:8px}
+.appbar-title svg{width:26px;height:26px}
+.spacer{flex:1}
+
+.rail{position:fixed;z-index:80;top:64px;left:0;bottom:0;width:88px;background:var(--surface-container-low);display:none;flex-direction:column;align-items:center;padding:14px 0;gap:8px}
+.bottomnav{position:fixed;z-index:80;left:0;right:0;bottom:0;height:calc(80px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--surface-container);display:flex;box-shadow:0 -1px 0 var(--outline-variant)}
+.nav-item{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:var(--on-surface-variant);font-size:12px;font-weight:600;padding:0;overflow:hidden;position:relative}
+.bottomnav .nav-item{flex:1;padding-top:10px}
+.rail .nav-item{width:88px;height:74px;padding-top:8px}
+.nav-pill{width:56px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;transition:background .2s,color .2s}
+.nav-item.active{color:var(--on-surface)}
+.nav-item.active .nav-pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+.badge{position:absolute;top:-5px;left:calc(50% + 4px);min-width:18px;height:18px;border-radius:9px;background:var(--error);color:var(--on-error);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+@media(min-width:840px){.rail{display:flex}.bottomnav{display:none}}
+
+#main{position:fixed;top:64px;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;padding:16px 16px calc(110px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media(min-width:840px){#main{left:88px;padding:24px 32px 40px}}
+.wrap{max-width:940px;margin:0 auto}
+.view{display:none}
+.view.active{display:block}
+
+/* ============ 通用组件 ============ */
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;border:0;font-size:14px;font-weight:600;cursor:pointer;background:transparent;color:var(--primary);position:relative;overflow:hidden;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn.filled{background:var(--primary);color:var(--on-primary)}
+.btn.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn.outlined{border:1px solid var(--outline)}
+.btn.text{padding:0 14px}
+.btn::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.btn:hover::before{opacity:.08}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled::before{display:none}
+
+.icon-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--on-surface-variant);cursor:pointer;position:relative;overflow:hidden}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.icon-btn:hover::before{opacity:.08}
+.icon-btn.on{color:var(--primary)}
+
+.fab{position:fixed;z-index:70;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));height:56px;padding:0 22px 0 18px;border-radius:16px;background:var(--primary-container);color:var(--on-primary-container);border:0;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:700;box-shadow:var(--e2);cursor:pointer;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.fab svg{width:24px;height:24px}
+.fab:hover{box-shadow:var(--e3)}
+.fab:active{transform:scale(.97)}
+@media(min-width:840px){.fab{right:40px;bottom:32px}}
+.fab[hidden]{display:none}
+
+.rip{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.14;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+.card{background:var(--surface-container-low);border-radius:16px;padding:16px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-head .t{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-head .t svg{width:20px;height:20px;color:var(--primary)}
+
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:0 16px;height:38px;font-size:13.5px;font-weight:600;color:var(--on-surface-variant);cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden;white-space:nowrap}
+.seg button svg{width:16px;height:16px}
+.seg button + button{border-left:1px solid var(--outline)}
+.seg button.sel{background:var(--secondary-container);color:var(--on-secondary-container)}
+
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;color:var(--on-surface-variant);font-weight:600;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{width:52px;height:32px;border-radius:16px;background:var(--surface-container-highest);border:2px solid var(--outline);transition:.2s;flex:none;position:relative}
+.sw-thumb{position:absolute;top:50%;left:4px;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%);transition:.2s}
+.switch input:checked ~ .sw-track{background:var(--primary);border-color:var(--primary)}
+.switch input:checked ~ .sw-track .sw-thumb{left:20px;width:24px;background:var(--on-primary)}
+
+.radio-row{display:flex;align-items:center;gap:12px;padding:13px 4px;cursor:pointer;font-size:14.5px;border-bottom:1px solid var(--outline-variant);user-select:none}
+.radio-row:last-child{border-bottom:0}
+.radio-row input{position:absolute;opacity:0;width:0;height:0}
+.r-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--outline);flex:none;position:relative;transition:.15s}
+.radio-row input:checked ~ .r-dot{border-color:var(--primary)}
+.radio-row input:checked ~ .r-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--primary)}
+
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 6px;background:none;border:0;border-bottom:1px solid var(--outline-variant);color:inherit;cursor:pointer;text-align:left;font-size:14.5px;position:relative;overflow:hidden}
+.row:last-child{border-bottom:0}
+.row svg{width:22px;height:22px;color:var(--on-surface-variant)}
+.row::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.row:hover::before{opacity:.06}
+.row .sub{display:block;font-size:12px;color:var(--on-surface-variant);margin-top:2px}
+.row .col{flex:1;min-width:0}
+
+.lin-prog{height:6px;background:var(--surface-container-highest);border-radius:3px;overflow:hidden}
+.lin-prog i{display:block;height:100%;background:var(--primary);border-radius:3px;transition:width .35s}
+.lin-prog.indet i{width:38%;animation:indet 1.1s infinite linear}
+@keyframes indet{0%{margin-left:-38%}100%{margin-left:100%}}
+
+.group-title{font-size:13px;font-weight:700;color:var(--primary);margin:22px 4px 10px;letter-spacing:.4px}
+.hint{font-size:12.5px;color:var(--on-surface-variant);line-height:1.7}
+
+/* ============ 阅读（文章） ============ */
+#ta{width:100%;min-height:210px;resize:vertical;border:1px solid var(--outline-variant);border-radius:12px;padding:14px;background:var(--surface-container-lowest);color:var(--on-surface);font-size:15px;line-height:1.9;outline:0;transition:border-color .15s,box-shadow .15s}
+#ta:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+#ta::placeholder{color:var(--on-surface-variant)}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+#taStats{flex:1;min-width:120px;font-size:12.5px;color:var(--on-surface-variant)}
+
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#counts{flex:1;min-width:200px;font-size:13.5px;color:var(--on-surface-variant)}
+#counts b{color:var(--primary);font-weight:700}
+.seg-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sw-group{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+
+#readerSplit{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+#readerSplit.mode-text #listOut{display:none}
+#readerSplit.mode-list #textOut{display:none}
+@media(min-width:1100px){
+  #readerSplit{grid-template-columns:minmax(0,1fr) 350px}
+  #readerSplit.mode-text #listOut{display:block}
+  #readerSplit.mode-list #textOut{display:block}
+  #segView{display:none}
+}
+.panel{background:var(--surface-container-low);border-radius:16px;padding:20px 22px}
+.panel-h{font-size:12.5px;font-weight:700;color:var(--on-surface-variant);margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.panel-h svg{width:15px;height:15px;color:var(--primary)}
+.para{margin:0 0 16px;font-size:17px;line-height:2.1;overflow-wrap:break-word}
+.para:last-child{margin-bottom:0}
+
+.tok{background:none;border:0;padding:1px 3px;margin:0 1px;border-radius:6px;font:inherit;font-size:inherit;color:inherit;cursor:pointer;transition:background .15s,opacity .15s;touch-action:manipulation}
+.tok:hover{background:var(--secondary-container);color:var(--on-secondary-container)}
+.tok.saved{background:var(--primary-container);color:var(--on-primary-container)}
+.tok.done{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.tok.stop{color:var(--on-surface-variant)}
+.tok.faded{opacity:.32}
+.notice{color:var(--error);font-size:13px}
+
+.wchip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:10px;border:1px solid var(--outline-variant);background:var(--surface-container-lowest);font-size:14px;font-weight:500;margin:4px;cursor:pointer;transition:.15s;touch-action:manipulation}
+.wchip:hover{background:var(--surface-container-high)}
+.wchip.saved{background:var(--primary-container);color:var(--on-primary-container);border-color:transparent}
+.wchip.done{background:var(--tertiary-container);color:var(--on-tertiary-container);border-color:transparent}
+.wchip.stop{opacity:.5}
+.wchip .n{font-size:11px;background:var(--surface-container-highest);border-radius:8px;padding:1px 7px;color:var(--on-surface-variant);font-weight:700}
+
+/* ============ 生词本 ============ */
+.searchbar{display:flex;align-items:center;gap:10px;height:52px;border-radius:26px;background:var(--surface-container-high);padding:0 8px 0 18px;margin-bottom:14px}
+.searchbar svg{width:22px;height:22px;color:var(--on-surface-variant)}
+.searchbar input{flex:1;border:0;background:none;outline:0;font:inherit;font-size:15px;color:var(--on-surface);min-width:0}
+.searchbar input::placeholder{color:var(--on-surface-variant)}
+.vocab-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#vocabStats{flex:1;min-width:180px;font-size:13.5px;color:var(--on-surface-variant);font-weight:600}
+#vocabBar{margin-bottom:16px}
+
+.vcard{display:flex;gap:8px;margin-bottom:12px;padding:14px 16px;transition:box-shadow .2s}
+.vcard:hover{box-shadow:var(--e1)}
+.v-main{flex:1;min-width:0;cursor:pointer}
+.v-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.v-word{font-size:17px;font-weight:700;margin:0;color:var(--primary)}
+[data-theme="dark"] .v-word{color:var(--primary)}
+.v-phon{font-size:13px;color:var(--on-surface-variant)}
+.v-gloss{margin:6px 0 0;font-size:14px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-ctx{margin:5px 0 0;font-size:12.5px;color:var(--on-surface-variant);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-meta{margin-top:8px;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--outline)}
+.m-badge{display:inline-flex;gap:4px;align-items:center;color:var(--tertiary);font-weight:700}
+.m-badge svg{width:14px;height:14px}
+.v-acts{display:flex;flex-direction:column;justify-content:flex-start;gap:2px}
+.v-acts .icon-btn{width:38px;height:38px}
+.act-star{color:var(--primary)}
+mark{background:var(--primary-container);color:var(--on-primary-container);padding:0 3px;border-radius:4px;font-style:normal}
+
+.empty{padding:56px 16px;text-align:center;color:var(--on-surface-variant)}
+.empty svg{width:46px;height:46px;opacity:.45;margin-bottom:14px}
+.empty p{margin:4px 0 18px;font-size:14px}
+
+/* ============ 文章历史 ============ */
+.hist-card{margin-top:14px}
+.hist-row{display:flex;align-items:center;gap:12px;padding:13px 6px;border-bottom:1px solid var(--outline-variant);cursor:pointer;position:relative;overflow:hidden}
+.hist-row:last-child{border-bottom:0}
+.hist-row::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.hist-row:hover::before{opacity:.06}
+.hist-row .h-main{flex:1;min-width:0}
+.hist-row .h-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-row .h-meta{font-size:12px;color:var(--on-surface-variant);margin-top:3px}
+.hist-row .icon-btn{width:36px;height:36px}
+
+/* ============ 设置 ============ */
+.set-card{padding:6px 16px}
+
+/* ============ 对话框 ============ */
+.overlay-scrim{position:fixed;inset:0;z-index:110;background:var(--scrim);opacity:0;visibility:hidden;transition:.2s}
+.overlay-scrim.show{opacity:1;visibility:visible}
+.dlg{position:fixed;z-index:120;left:50%;top:50%;transform:translate(-50%,-46%) scale(.98);width:min(620px,calc(100vw - 32px));max-height:min(84dvh,780px);border-radius:28px;background:var(--surface-container-high);box-shadow:var(--e3);opacity:0;visibility:hidden;transition:transform .22s,opacity .18s,visibility .22s;display:flex;flex-direction:column;overflow:hidden}
+.dlg.open{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+@media(max-width:600px){
+  .dlg{left:0;right:0;bottom:0;top:auto;transform:translateY(40px);width:100%;max-width:none;border-radius:28px 28px 0 0;max-height:90dvh}
+  .dlg.open{transform:translateY(0)}
+}
+.dlg-head{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 6px}
+.dlg-head h2{margin:0;font-size:27px;font-weight:600;line-height:1.25;word-break:break-word;color:var(--on-surface)}
+.dlg-sub{margin-top:6px;font-size:14px;color:var(--on-surface-variant);min-height:20px}
+.dlg-head-acts{display:flex;gap:2px;flex:none}
+.dlg-body{padding:8px 24px 12px;overflow-y:auto;min-height:64px}
+.dlg-links{padding:0 24px 6px;display:flex;align-items:center;flex-wrap:wrap}
+.dlg-links .lab{font-size:12px;color:var(--on-surface-variant);margin-right:8px;font-weight:600}
+.chip-link{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:1px solid var(--outline-variant);border-radius:8px;color:var(--primary);text-decoration:none;font-size:13px;font-weight:600;margin:4px 8px 4px 0;position:relative;overflow:hidden}
+.chip-link svg{width:14px;height:14px}
+.chip-link:hover{background:var(--surface-container-highest)}
+.dlg-foot{padding:10px 24px calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.pos-block{margin:10px 0 2px}
+.pos-chip{display:inline-block;background:var(--primary-container);color:var(--on-primary-container);font-size:12px;font-weight:700;border-radius:8px;padding:3px 10px}
+.pos-block ol{margin:8px 0 0;padding-left:22px}
+.pos-block li{margin:0 0 10px;font-size:14.5px;line-height:1.7}
+.pos-block li p{margin:0}
+.def-ex{color:var(--on-surface-variant);font-style:italic;font-size:13px;margin-top:3px!important}
+.dlg-msg{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px 0;color:var(--on-surface-variant);font-size:14px;line-height:1.7}
+.dlg-msg svg{width:30px;height:30px;color:var(--outline);margin-bottom:2px}
+#cfDlg{width:min(420px,calc(100vw - 32px));max-height:none}
+#cfDlg .dlg-body{color:var(--on-surface-variant);font-size:14.5px;line-height:1.8;padding-top:4px}
+#cfDlg h3{margin:0;font-size:20px;font-weight:600;padding:22px 24px 4px}
+
+/* ============ Snackbar ============ */
+#snack{position:fixed;z-index:130;left:50%;transform:translate(-50%,16px);bottom:calc(100px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:520px;background:var(--inverse-surface);color:var(--inverse-on-surface);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:16px;box-shadow:var(--e2);opacity:0;visibility:hidden;transition:.25s;font-size:14px}
+#snack.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#snackMsg{flex:1;min-width:0}
+#snackAct{border:0;background:none;color:var(--inverse-primary);font-weight:700;font-size:14px;cursor:pointer;padding:6px 8px;border-radius:8px}
+@media(min-width:840px){#snack{bottom:28px}}
+
+/* ============ 动画 ============ */
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes itemIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@keyframes fabIn{from{opacity:0;transform:scale(.85) translateY(8px)}}
+
+/* 页面切换入场（按页面开关：.anim-off 关闭） */
+.view.active{animation:viewIn .32s cubic-bezier(.2,0,.2,1) backwards}
+.view.anim-off.active{animation:none}
+
+/* 生词本：卡片依次入场 */
+#view-vocab.anim-on .vcard{animation:itemIn .34s cubic-bezier(.2,0,.2,1) backwards;animation-delay:calc(var(--i,0)*35ms)}
+/* 设置页：分组卡片依次入场 */
+#view-settings.anim-on .card{animation:itemIn .34s cubic-bezier(.2,0,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+/* 文章页：解析结果面板、单词标签、历史条目入场（anim-on 加在对应容器上） */
+#resultCard.anim-on .panel{animation:viewIn .38s cubic-bezier(.2,0,.2,1) backwards}
+#resultCard.anim-on .wchip{animation:itemIn .3s cubic-bezier(.2,0,.2,1) backwards;animation-delay:calc(var(--i,0)*30ms)}
+#histCard.anim-on .hist-row{animation:itemIn .3s cubic-bezier(.2,0,.2,1) backwards;animation-delay:calc(var(--i,0)*35ms)}
+
+/* 悬浮按钮入场 */
+.fab{animation:fabIn .35s cubic-bezier(.2,0,.2,1) backwards}
+
+/* 弹层动画开关（对话框 / 遮罩 / Snackbar / 悬浮按钮） */
+html[data-dlg-anim="off"] .dlg,
+html[data-dlg-anim="off"] .overlay-scrim,
+html[data-dlg-anim="off"] #snack{transition:none}
+html[data-dlg-anim="off"] .fab{animation:none}
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<header class="appbar">
+  <span class="appbar-title"><span data-icon="menu_book" data-size="26"></span>浔雨浮词</span>
+  <div class="spacer"></div>
+  <button class="icon-btn rip" id="themeBtn" aria-label="切换深浅色主题"></button>
+</header>
+
+<!-- 侧边导航（横屏/宽屏） -->
+<nav class="rail">
+  <button class="nav-item rip" data-view="reader"><span class="nav-pill"><span data-icon="article"></span></span>文章</button>
+  <button class="nav-item rip" data-view="vocab"><span class="nav-pill"><span data-icon="bookmark"></span><span class="badge" id="railBadge" hidden></span></span>生词本</button>
+  <button class="nav-item rip" data-view="settings"><span class="nav-pill"><span data-icon="settings"></span></span>设置</button>
+</nav>
+
+<main id="main"><div class="wrap">
+
+  <!-- ============ 阅读 ============ -->
+  <section class="view active" id="view-reader">
+    <!-- 输入卡片 -->
+    <div class="card" id="editCard">
+      <div class="card-head">
+        <span class="t"><span data-icon="article"></span>输入英语文章</span>
+        <div class="spacer"></div>
+        <button class="icon-btn rip" id="btnTxt" aria-label="导入 TXT 文件" title="导入 TXT 文件"><span data-icon="upload_file"></span></button>
+        <input type="file" id="fileTxt" accept=".txt,.md,text/plain" hidden>
+      </div>
+      <textarea id="ta" placeholder="在此粘贴或输入英语文章，点击右下角「解析文章」，即可点击任意单词查询释义、加入生词本…" spellcheck="false"></textarea>
+      <div class="card-foot">
+        <span id="taStats">0 字符</span>
+        <button class="btn text rip" id="btnSample"><span data-icon="flash_on"></span>载入示例</button>
+        <button class="btn text rip" id="btnClear"><span data-icon="close"></span>清空</button>
+      </div>
+    </div>
+
+    <!-- 文章历史 -->
+    <div class="card hist-card" id="histCard" hidden>
+      <div class="card-head">
+        <span class="t"><span data-icon="history"></span>文章历史</span>
+        <div class="spacer"></div>
+        <button class="btn text rip" id="btnClearHistory" style="height:34px"><span data-icon="close" data-size="16"></span>清空</button>
+      </div>
+      <div id="histList"></div>
+      <p class="hint" id="histEmpty" style="text-align:center;padding:10px 0 4px">解析过的文章会自动保存在这里</p>
+    </div>
+
+    <!-- 解析结果 -->
+    <div id="resultCard" hidden>
+      <div class="toolbar">
+        <span id="counts"></span>
+        <button class="btn text rip" id="btnEdit"><span data-icon="edit"></span>编辑文章</button>
+      </div>
+      <div class="seg-row">
+        <div class="seg" id="segView">
+          <button id="segText" class="sel"><span data-icon="article" data-size="16"></span>原文</button>
+          <button id="segList"><span data-icon="format_list_bulleted" data-size="16"></span>单词</button>
+        </div>
+        <div class="sw-group">
+          <label class="switch"><input type="checkbox" id="swHideStop"><span class="sw-track"><span class="sw-thumb"></span></span>隐藏常见词</label>
+          <label class="switch"><input type="checkbox" id="swOnlyNew"><span class="sw-track"><span class="sw-thumb"></span></span>仅显示生词</label>
+        </div>
+      </div>
+      <div id="readerSplit" class="mode-text">
+        <div class="panel" id="textOutWrap">
+          <p class="panel-h"><span data-icon="touch_app" data-size="15"></span>原文 · 点击任意单词查询并收藏</p>
+          <div id="textOut"></div>
+        </div>
+        <div class="panel" id="listOutWrap">
+          <p class="panel-h"><span data-icon="format_list_bulleted" data-size="15"></span>单词列表（按出现顺序）</p>
+          <div id="listOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 生词本 ============ -->
+  <section class="view" id="view-vocab">
+    <div class="searchbar">
+      <span data-icon="search"></span>
+      <input id="vocabSearch" type="search" placeholder="搜索单词、释义或上下文…" autocomplete="off">
+      <button class="icon-btn rip" id="btnSearchClear" aria-label="清除搜索" hidden><span data-icon="close"></span></button>
+    </div>
+    <div class="vocab-toolbar">
+      <span id="vocabStats"></span>
+      <div class="seg" id="segSort">
+        <button id="segRecent" class="sel">最新</button>
+        <button id="segAlpha">字母</button>
+      </div>
+      <div class="seg" id="segStatus">
+        <button id="stAll" class="sel">全部</button>
+        <button id="stNew">未掌握</button>
+        <button id="stDone">已掌握</button>
+      </div>
+    </div>
+    <div class="lin-prog" id="vocabBar"><i style="width:0%"></i></div>
+    <div id="vocabList"></div>
+    <div class="empty" id="emptyVocab" hidden>
+      <span data-icon="bookmark" data-size="46"></span>
+      <p>生词本还是空的<br>去文章里点击不认识的单词，即可加入这里</p>
+      <button class="btn filled rip" id="btnGoRead"><span data-icon="article"></span>去阅读</button>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="view" id="view-settings">
+    <p class="group-title">外观</p>
+    <div class="card set-card" style="--i:0">
+      <label class="radio-row"><input type="radio" name="theme" value="light"><span class="r-dot"></span>浅色模式</label>
+      <label class="radio-row"><input type="radio" name="theme" value="dark"><span class="r-dot"></span>深色模式</label>
+      <label class="radio-row"><input type="radio" name="theme" value="system"><span class="r-dot"></span>跟随系统</label>
+    </div>
+
+    <p class="group-title">阅读偏好</p>
+    <div class="card set-card" style="--i:1">
+      <div class="radio-row" style="cursor:default">
+        <div class="col">隐藏常见词<span class="sub">解析文章时淡显 / 过滤 the、of 等高频词</span></div>
+        <label class="switch"><input type="checkbox" id="setHideStop"><span class="sw-track"><span class="sw-thumb"></span></span></label>
+      </div>
+      <div class="radio-row" style="cursor:default">
+        <div class="col">仅显示生词<span class="sub">隐藏已加入生词本的单词，聚焦未学内容</span></div>
+        <label class="switch"><input type="checkbox" id="setOnlyNew"><span class="sw-track"><span class="sw-thumb"></span></span></label>
+      </div>
+    </div>
+
+    <p class="group-title">动画</p>
+    <div class="card set-card">
+      <div class="radio-row" style="cursor:default">
+        <div class="col">文章页<span class="sub">页面切换、解析结果面板、单词标签与历史列表入场</span></div>
+        <label class="switch"><input type="checkbox" id="setAnimReader"><span class="sw-track"><span class="sw-thumb"></span></span></label>
+      </div>
+      <div class="radio-row" style="cursor:default">
+        <div class="col">生词本页<span class="sub">页面切换与单词卡片依次入场</span></div>
+        <label class="switch"><input type="checkbox" id="setAnimVocab"><span class="sw-track"><span class="sw-thumb"></span></span></label>
+      </div>
+      <div class="radio-row" style="cursor:default">
+        <div class="col">设置页<span class="sub">页面切换与分组卡片依次入场</span></div>
+        <label class="switch"><input type="checkbox" id="setAnimSettings"><span class="sw-track"><span class="sw-thumb"></span></span></label>
+      </div>
+      <div class="radio-row" style="cursor:default">
+        <div class="col">弹层与按钮<span class="sub">查词对话框、确认框、Snackbar、悬浮按钮</span></div>
+        <label class="switch"><input type="checkbox" id="setAnimDialog"><span class="sw-track"><span class="sw-thumb"></span></span></label>
+      </div>
+    </div>
+
+    <p class="group-title">数据管理</p>
+    <div class="card set-card" style="--i:2">
+      <button class="row rip" id="btnExport"><span data-icon="download"></span><span class="col">导出备份（JSON）<span class="sub">包含全部生词与文章历史，可随时导入恢复</span></span></button>
+      <button class="row rip" id="btnImport"><span data-icon="upload"></span><span class="col">导入备份（JSON）<span class="sub">合并导入，生词与文章自动去重</span></span></button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      <button class="row rip" id="btnCsv"><span data-icon="format_list_bulleted"></span><span class="col">导出生词表（CSV）<span class="sub">可用 Excel / 表格软件打开</span></span></button>
+      <button class="row rip" id="btnClearCache"><span data-icon="refresh"></span><span class="col">清除释义缓存<span class="sub">删除本地缓存的词典查询结果</span></span></button>
+      <button class="row rip" id="btnClearHistorySet"><span data-icon="history"></span><span class="col">清空文章历史<span class="sub">删除全部已保存的文章记录，不影响生词本</span></span></button>
+      <button class="row rip" id="btnClearAll" style="color:var(--error)"><span data-icon="delete" style="color:var(--error)"></span><span class="col">清空生词本<span class="sub">删除全部生词，此操作不可撤销</span></span></button>
+    </div>
+
+    <p class="group-title">关于</p>
+    <div class="card" style="--i:3;padding:16px">
+      <p class="hint" style="margin:2px 0">
+        · 释义通过 <b>Free Dictionary API</b>（dictionaryapi.dev）在线查询，支持朗读；也可一键跳转剑桥、有道、必应、韦氏等词典网站。<br>
+        · 解析过的文章自动存入<b>文章历史</b>（最多 30 篇），可随时再次载入。生词本与历史等数据仅保存在<b>本设备浏览器</b>（localStorage）中，不会上传服务器，请定期导出 JSON 备份。<br>
+        · 支持竖屏、横屏与宽屏布局：窄屏使用底部导航，宽屏自动切换为侧边导航栏。
+      </p>
+      <p class="hint" style="margin:12px 0 2px;color:var(--outline)">浔雨浮词 FloatIn · HTMLver beta 0.2 · Material Design 风格 · 单文件网页应用</p>
+    </div>
+  </section>
+
+</div></main>
+
+<!-- 底部导航（竖屏/窄屏） -->
+<nav class="bottomnav">
+  <button class="nav-item rip active" data-view="reader"><span class="nav-pill"><span data-icon="article"></span></span>文章</button>
+  <button class="nav-item rip" data-view="vocab"><span class="nav-pill"><span data-icon="bookmark"></span><span class="badge" id="bottomBadge" hidden></span></span>生词本</button>
+  <button class="nav-item rip" data-view="settings"><span class="nav-pill"><span data-icon="settings"></span></span>设置</button>
+</nav>
+
+<!-- 悬浮按钮 -->
+<button class="fab rip" id="fab"><span data-icon="flash_on"></span>解析文章</button>
+
+<!-- 查词对话框 -->
+<div class="overlay-scrim" id="scrim"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgWord">
+  <div class="dlg-head">
+    <div style="flex:1;min-width:0">
+      <h2 id="dlgWord">word</h2>
+      <div class="dlg-sub" id="dlgPhon"></div>
+    </div>
+    <div class="dlg-head-acts">
+      <button class="icon-btn rip" id="dlgAudio" aria-label="朗读单词" title="朗读单词"><span data-icon="volume_up"></span></button>
+      <button class="icon-btn rip" id="dlgStar" aria-label="标记为已掌握" title="标记为已掌握" hidden></button>
+      <button class="icon-btn rip" id="dlgClose" aria-label="关闭"><span data-icon="close"></span></button>
+    </div>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-links" id="dlgLinks"><span class="lab">在线词典</span></div>
+  <div class="dlg-foot"><button class="btn filled rip" id="dlgSave"></button></div>
+</div>
+
+<!-- 确认对话框 -->
+<div class="overlay-scrim" id="cfScrim"></div>
+<div class="dlg" id="cfDlg" role="dialog" aria-modal="true">
+  <h3 id="cfTitle"></h3>
+  <div class="dlg-body" id="cfMsg"></div>
+  <div class="dlg-foot">
+    <button class="btn text rip" id="cfCancel">取消</button>
+    <button class="btn filled rip" id="cfOk">确定</button>
+  </div>
+</div>
+
+<!-- Snackbar -->
+<div id="snack"><span id="snackMsg"></span><button id="snackAct" hidden></button></div>
+
+<noscript><p style="padding:80px 24px;text-align:center">本应用需要启用 JavaScript 才能使用。</p></noscript>
+
+<script>
+'use strict';
+/* ================= 工具 ================= */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+function fmtDate(t){ const d = new Date(t), p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ toast('保存失败：浏览器存储不可用或已满'); return false; } }
+};
+const K = { words:'wb:words', settings:'wb:settings', draft:'wb:draft', cache:'wb:defcache', history:'wb:history' };
+
+/* ================= 图标 ================= */
+const I = {
+  article:'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z',
+  menu_book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.35 20.45 5.2 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
+  bookmark:'M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z',
+  settings:'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
+  search:'M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  delete:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  add:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  check:'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  volume_up:'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.91-.88 8.5-4.28 8.5-8.77s-3.59-7.89-8.5-8.77z',
+  star:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  star_border:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',
+  light_mode:'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm2 5c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z',
+  dark_mode:'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
+  download:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  upload:'M9 16h6v-6h4l-7-7-7 7h4zM5 18v2h14v-2H5z',
+  edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  open_in_new:'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+  refresh:'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-5.95h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 13h7V6l-2.35 2.35z',
+  info:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  flash_on:'M7 2v11h3v9l7-12h-4l4-8z',
+  upload_file:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z',
+  format_list_bulleted:'M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z',
+  touch_app:'M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74c-1.21-.15-2.14-.68-3.28-1.9l-1.02-1.06c-.18-.19-.44-.28-.7-.28-.57 0-1 .45-1 .99 0 .26.1.51.28.71l4.66 5.11c.37.41.9.68 1.49.68h5.59c1.24 0 2.25-1.01 2.25-2.25v-2.13c0-.48-.25-.93-.66-1.18z',
+  history:'M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z'
+};
+const icon = (n, s=20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${I[n]||''}"/></svg>`;
+
+/* ================= 常量 ================= */
+const STOP = new Set(('i,me,my,myself,we,our,ours,ourselves,you,your,yours,yourself,yourselves,he,him,his,himself,she,her,hers,herself,it,its,itself,they,them,their,theirs,themselves,what,which,who,whom,this,that,these,those,am,is,are,was,were,be,been,being,have,has,had,having,do,does,did,doing,a,an,the,and,but,if,or,because,as,until,while,of,at,by,for,with,about,against,between,into,through,during,before,after,above,below,to,from,up,down,in,out,on,off,over,under,again,further,then,once,here,there,when,where,why,how,all,any,both,each,few,more,most,other,some,such,no,nor,not,only,own,same,so,than,too,very,s,t,can,will,just,don,should,now,d,ll,m,o,re,ve,y,ain,aren,couldn,didn,doesn,hadn,hasn,haven,isn,mightn,mustn,needn,shan,shouldn,wasn,weren,won,wouldn,also,mr,mrs,ms,dr,let,lets,o\'clock,don\'t,doesn\'t,didn\'t,isn\'t,aren\'t,wasn\'t,weren\'t,won\'t,wouldn\'t,can\'t,couldn\'t,shouldn\'t,mustn\'t,hasn\'t,haven\'t,hadn\'t,i\'m,you\'re,he\'s,she\'s,it\'s,we\'re,they\'re,that\'s,what\'s,there\'s,here\'s,let\'s').split(','));
+
+const SITES = [
+  ['剑桥', 'https://dictionary.cambridge.org/dictionary/english/', ''],
+  ['有道', 'https://www.youdao.com/result?word=', '&lang=en'],
+  ['必应', 'https://www.bing.com/dict/search?q=', ''],
+  ['韦氏', 'https://www.merriam-webster.com/dictionary/', ''],
+];
+
+const SAMPLE = `The Lighthouse Keeper's Morning
+
+Every morning, before the sun appeared above the horizon, old Elias climbed the narrow spiral staircase that wound around the inside of the lighthouse. The stone steps were cold and worn smooth by nearly forty years of careful use, but he never complained. He was a quiet, patient man, reluctant to waste even a single word.
+
+At the top, he cleaned the enormous lamp, polished the thick glass, and watched the grey waves roll in from the distant sea. Gulls wheeled overhead, screaming hungrily, while fishing vessels crept slowly toward the harbor.
+
+One autumn evening, a terrible storm descended upon the coast. The wind roared like an angry beast, and the rain fell in sheets. Elias refused to leave his post. Through the whole night, the beam of his lighthouse swept across the trembling water, guiding a struggling vessel away from the sharp rocks below.
+
+When dawn finally arrived, the fishermen returned safely. They could not find adequate words to express their gratitude. Elias simply smiled, poured them each a cup of hot tea, and said, 'The light must always burn.'
+
+That morning, the villagers understood something extraordinary: heroism does not always announce itself loudly. Sometimes it simply keeps working, quietly, until the storm has passed.`;
+
+/* ================= 状态 ================= */
+let words    = LS.get(K.words, []);
+let settings = Object.assign({theme:'system', hideStop:false, onlyNew:false}, LS.get(K.settings, {}));
+settings.anim = Object.assign({reader:true, vocab:true, settings:true, dialog:true}, settings.anim || {});
+let draft    = LS.get(K.draft, '');
+let defCache = LS.get(K.cache, {});
+let articles = LS.get(K.history, []);   // 文章历史 [{id,title,text,addedAt,wordCount}]
+const persistHistory = () => LS.set(K.history, articles);
+let index    = new Map();
+let parsed   = false;
+let view     = 'reader';
+let cur      = null;          // 当前对话框单词
+let reqId    = 0;
+let P        = {tokens:[], blocks:[], uniq:new Map(), total:0};
+let vocabState = {query:'', sort:'recent', status:'all'};
+
+const persistWords    = () => { LS.set(K.words, words); updateBadge(); };
+const persistSettings = () => LS.set(K.settings, settings);
+const saveCache       = () => LS.set(K.cache, defCache);
+const rebuildIndex    = () => { index = new Map(words.map(w => [w.base, w])); };
+
+/* ================= 元素 ================= */
+const main = $('#main'), fab = $('#fab'), ta = $('#ta');
+const editCard = $('#editCard'), resultCard = $('#resultCard');
+const textOut = $('#textOut'), listOut = $('#listOut'), split = $('#readerSplit');
+const scrim = $('#scrim'), dlg = $('#dlg');
+const dlgWord = $('#dlgWord'), dlgPhon = $('#dlgPhon'), dlgBody = $('#dlgBody'), dlgSave = $('#dlgSave'), dlgStar = $('#dlgStar'), dlgAudio = $('#dlgAudio');
+const cfScrim = $('#cfScrim'), cfDlg = $('#cfDlg');
+const snack = $('#snack'), snackMsg = $('#snackMsg'), snackAct = $('#snackAct');
+
+/* ================= 解析 ================= */
+function tokenize(text){
+  const re = /[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’\-]*/g;
+  const out = []; let m;
+  while((m = re.exec(text))) out.push({raw:m[0], start:m.index, end:m.index + m[0].length});
+  return out;
+}
+function norm(raw){
+  let s = String(raw).toLowerCase().replace(/\u2019/g, "'");
+  if(s.endsWith("'s")) s = s.slice(0, -2);
+  return s.replace(/^['\-]+|['\-]+$/g, '');
+}
+function splitBlocks(text){
+  const blocks = []; let last = 0; const re = /\n{2,}/g; let m;
+  while((m = re.exec(text))){ if(m.index > last) blocks.push([last, m.index]); last = re.lastIndex; }
+  if(last < text.length) blocks.push([last, text.length]);
+  if(!blocks.length && text.length) blocks.push([0, text.length]);
+  return blocks.map(([s, e]) => ({s, e, text:text.slice(s, e)}));
+}
+function contextFor(text, s, e){
+  let a = s, b = e;
+  while(a > 0 && !/[.!?\n]/.test(text[a-1])) a--;
+  while(b < text.length && !/[.!?\n]/.test(text[b])) b++;
+  if(b < text.length && /[.!?]/.test(text[b])) b++;
+  let ctx = text.slice(a, b).replace(/\s+/g, ' ').trim();
+  if(ctx.length > 220){
+    const rel = s - a;
+    let lo = Math.max(0, rel - 90), hi = Math.min(ctx.length, rel + (e - s) + 110);
+    while(lo > 0 && !/\s/.test(ctx[lo])) lo--;
+    while(hi < ctx.length && !/\s/.test(ctx[hi-1])) hi++;
+    ctx = (lo > 0 ? '…' : '') + ctx.slice(lo, hi).trim() + (hi < ctx.length ? '…' : '');
+  }
+  return ctx;
+}
+
+function parseArticle(silent){
+  const text = ta.value;
+  draft = text; LS.set(K.draft, text);
+  const toks = tokenize(text);
+  if(!toks.length){ if(!silent) toast('未识别到英语单词，请检查内容'); return; }
+  const blocks = splitBlocks(text);
+  const uniq = new Map();
+  toks.forEach(t => {
+    t.base = norm(t.raw);
+    t.ctx  = contextFor(text, t.start, t.end);
+    const e = uniq.get(t.base);
+    if(e) e.count++;
+    else uniq.set(t.base, {raw:t.raw, count:1, ctx:t.ctx});
+  });
+  P = {tokens:toks, blocks, uniq, total:toks.length};
+  parsed = true;
+  saveToHistory(text, toks.length);
+  showResult();
+  if(!silent) window.scrollTo(0,0), main.scrollTop = 0;
+}
+
+function tokClass(t){
+  const it = index.get(t.base), stop = STOP.has(t.base);
+  let c = '';
+  if(it) c += it.mastered ? 'done' : 'saved';
+  if(stop) c += ' stop';
+  if(settings.onlyNew && it) c += ' faded';
+  if(settings.hideStop && stop) c += ' faded';
+  return c.trim();
+}
+
+const CAP = 12000;
+function buildText(){
+  const frag = document.createDocumentFragment();
+  const toks = P.tokens.slice(0, CAP);
+  let ti = 0;
+  P.blocks.forEach(b => {
+    const p = document.createElement('p'); p.className = 'para';
+    let pos = 0;
+    while(ti < toks.length){
+      const t = toks[ti];
+      if(t.start >= b.e) break;
+      const rs = t.start - b.s, re = t.end - b.s;
+      if(rs > pos) p.appendChild(document.createTextNode(b.text.slice(pos, rs)));
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = ('tok rip ' + tokClass(t)).trim();
+      btn.textContent = t.raw;
+      btn.dataset.base = t.base; btn.dataset.raw = t.raw; btn.dataset.ctx = t.ctx || '';
+      p.appendChild(btn);
+      pos = re; ti++;
+    }
+    if(pos < b.text.length) p.appendChild(document.createTextNode(b.text.slice(pos)));
+    frag.appendChild(p);
+  });
+  if(P.tokens.length > CAP){
+    const n = document.createElement('p'); n.className = 'notice';
+    n.textContent = `文章过长，仅渲染前 ${CAP} 个单词，可分段解析。`;
+    frag.appendChild(n);
+  }
+  textOut.replaceChildren(frag);
+}
+
+function buildList(){
+  const frag = document.createDocumentFragment();
+  let shown = 0;
+  for(const [base, info] of P.uniq){
+    const stop = STOP.has(base), it = index.get(base);
+    if(settings.hideStop && stop) continue;
+    if(settings.onlyNew && it) continue;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = ('wchip rip' + (it ? (it.mastered ? ' done' : ' saved') : '') + (stop ? ' stop' : '')).trim();
+    b.style.setProperty('--i', String(Math.min(shown, 12)));
+    b.innerHTML = `<span>${esc(info.raw)}</span>` + (info.count > 1 ? `<span class="n">×${info.count}</span>` : '');
+    b.dataset.base = base; b.dataset.raw = info.raw; b.dataset.ctx = info.ctx || '';
+    frag.appendChild(b); shown++;
+  }
+  if(!shown){
+    const p = document.createElement('p');
+    p.className = 'hint'; p.style.textAlign = 'center'; p.style.width = '100%';
+    p.textContent = '当前筛选条件下没有单词。';
+    frag.appendChild(p);
+  }
+  listOut.replaceChildren(frag);
+}
+
+function renderReader(){
+  let savedN = 0;
+  for(const base of P.uniq.keys()) if(index.has(base)) savedN++;
+  $('#counts').innerHTML = `共 <b>${P.total}</b> 词 · 不重复 <b>${P.uniq.size}</b> · 生词本已有 <b>${savedN}</b>`;
+  $('#swHideStop').checked = settings.hideStop;
+  $('#swOnlyNew').checked  = settings.onlyNew;
+  buildText(); buildList();
+}
+
+function showResult(){
+  editCard.hidden = true;
+  $('#histCard').hidden = true;
+  resultCard.hidden = false;
+  fab.hidden = true;
+  if(settings.anim.reader) playAnim(resultCard);
+  renderReader();
+}
+function showEdit(){
+  resultCard.hidden = true;
+  editCard.hidden = false;
+  $('#histCard').hidden = false;
+  if(settings.anim.reader) playAnim($('#histCard'));
+  renderHistory();
+  fab.hidden = (view !== 'reader');
+}
+
+/* ================= 文章历史 ================= */
+function makeTitle(text){
+  const line = (text.split('\n').map(s => s.trim()).find(Boolean) || '').replace(/\s+/g, ' ');
+  return line.length > 42 ? line.slice(0, 42) + '…' : (line || '未命名文章');
+}
+function saveToHistory(text, wordCount){
+  const t = text.trim();
+  if(!t) return;
+  const now = Date.now();
+  const i = articles.findIndex(h => h.text === t);
+  if(i >= 0){
+    const [h] = articles.splice(i, 1);
+    h.addedAt = now; h.wordCount = wordCount;
+    articles.unshift(h);
+  }else{
+    articles.unshift({ id: uid(), title: makeTitle(t), text: t, addedAt: now, wordCount });
+    if(articles.length > 30) articles.length = 30;
+  }
+  persistHistory();
+  renderHistory();
+}
+function renderHistory(){
+  const list = $('#histList'), empty = $('#histEmpty');
+  if(!articles.length){ list.innerHTML = ''; empty.hidden = false; return; }
+  empty.hidden = true;
+  list.innerHTML = articles.map((h, i) => `
+    <div class="hist-row" data-id="${esc(h.id)}" style="--i:${Math.min(i, 12)}">
+      <span data-icon="article" data-size="20" style="color:var(--on-surface-variant)"></span>
+      <div class="h-main">
+        <div class="h-title">${esc(h.title)}</div>
+        <div class="h-meta">${fmtDate(h.addedAt)} · ${h.wordCount || 0} 词</div>
+      </div>
+      <button class="icon-btn rip h-del" aria-label="删除这条历史"><span data-icon="delete" data-size="20"></span></button>
+    </div>`).join('');
+  $$('[data-icon]', list).forEach(el => el.innerHTML = icon(el.dataset.icon, +(el.dataset.size || 20)));
+}
+function clearHistory(){
+  if(!articles.length){ toast('暂无历史文章'); return; }
+  confirmDlg('清空文章历史', `将删除全部 ${articles.length} 篇历史文章记录，不影响生词本。`, '清空', () => {
+    articles = []; persistHistory(); renderHistory();
+    toast('文章历史已清空');
+  });
+}
+
+/* ================= 生词本操作 ================= */
+function addWord(base, raw, ctx, extra){
+  if(!base) return;
+  if(index.has(base)){ syncDlgButtons(); toast('「' + (raw || base) + '」已在生词本中'); return; }
+  const item = {
+    id: uid(), base, word: raw || base,
+    phonetic: (extra && extra.phonetic) || '',
+    gloss:    (extra && extra.gloss) || '',
+    context:  ctx || '',
+    addedAt:  Date.now(), mastered: false
+  };
+  words.unshift(item);
+  index.set(base, item);
+  persistWords();
+  if(parsed) renderReader();
+  renderVocab();
+  syncDlgButtons();
+  toast('已加入生词本：' + item.word);
+}
+function removeWord(base){
+  const i = words.findIndex(w => w.base === base);
+  if(i < 0) return;
+  const [item] = words.splice(i, 1);
+  index.delete(base);
+  persistWords();
+  if(parsed) renderReader();
+  renderVocab();
+  syncDlgButtons();
+  toast('已移出「' + item.word + '」', '撤销', () => {
+    words.splice(Math.min(i, words.length), 0, item);
+    index.set(base, item);
+    persistWords();
+    if(parsed) renderReader();
+    renderVocab();
+    syncDlgButtons();
+  });
+}
+function toggleMastered(base){
+  const it = index.get(base);
+  if(!it) return;
+  it.mastered = !it.mastered;
+  persistWords();
+  if(parsed) renderReader();
+  renderVocab();
+  syncDlgButtons();
+}
+
+function updateBadge(){
+  const n = words.length;
+  ['railBadge','bottomBadge'].forEach(id => {
+    const b = document.getElementById(id);
+    b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+  });
+}
+
+/* ================= 生词本列表 ================= */
+function highlightCtx(ctx, base){
+  const safe = esc(ctx);
+  try{
+    const re = new RegExp('\\b(' + escRe(esc(base)) + ')\\b', 'i');
+    if(re.test(safe)) return safe.replace(re, '<mark>$1</mark>');
+  }catch(e){}
+  return safe;
+}
+function vocabCard(w, i){
+  return `<article class="vcard card" data-base="${esc(w.base)}" style="--i:${Math.min(i, 12)}">
+    <div class="v-main">
+      <div class="v-head"><h3 class="v-word">${esc(w.word)}</h3>${w.phonetic ? `<span class="v-phon">${esc(w.phonetic)}</span>` : ''}</div>
+      ${w.gloss ? `<p class="v-gloss">${esc(w.gloss)}</p>` : ''}
+      ${w.context ? `<p class="v-ctx">${highlightCtx(w.context, w.base)}</p>` : ''}
+      <div class="v-meta"><span>${fmtDate(w.addedAt)}</span>${w.mastered ? `<span class="m-badge">${icon('check',14)}已掌握</span>` : ''}</div>
+    </div>
+    <div class="v-acts">
+      <button class="icon-btn rip act-star ${w.mastered ? 'on' : ''}" aria-label="标记掌握">${icon(w.mastered ? 'star' : 'star_border', 22)}</button>
+      <button class="icon-btn rip act-del" aria-label="删除">${icon('delete', 22)}</button>
+    </div>
+  </article>`;
+}
+function renderVocab(){
+  const q = vocabState.query.trim().toLowerCase();
+  let list = words.filter(w => !q || ((w.word + ' ' + w.base + ' ' + (w.gloss||'') + ' ' + (w.context||'')).toLowerCase().includes(q)));
+  if(vocabState.status === 'new')  list = list.filter(w => !w.mastered);
+  if(vocabState.status === 'done') list = list.filter(w =>  w.mastered);
+  list = list.slice();
+  if(vocabState.sort === 'recent') list.sort((a,b) => b.addedAt - a.addedAt);
+  else list.sort((a,b) => a.base.localeCompare(b.base));
+
+  const total = words.length, done = words.filter(w => w.mastered).length;
+  $('#vocabStats').textContent = `${total} 个生词 · 已掌握 ${done}`;
+  $('#vocabBar').firstElementChild.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+
+  $('#vocabList').innerHTML = list.map((w, i) => vocabCard(w, i)).join('');
+  $('#emptyVocab').hidden = !(total === 0 || (q && !list.length));
+  const ev = $('#emptyVocab');
+  if(total === 0){ ev.hidden = false; ev.querySelector('p').innerHTML = '生词本还是空的<br>去文章里点击不认识的单词，即可加入这里'; $('#btnGoRead').hidden = false; }
+  else if(q && !list.length){ ev.hidden = false; ev.querySelector('p').textContent = '没有匹配的搜索结果'; $('#btnGoRead').hidden = true; }
+  else ev.hidden = true;
+  updateBadge();
+}
+
+/* ================= 词典查询 ================= */
+function processEntry(data){
+  let phonetic = '', audio = '';
+  const meanings = [];
+  for(const en of (Array.isArray(data) ? data : [])){
+    if(!phonetic){
+      const ph = en.phonetic || (en.phonetics || []).map(p => p.text).find(Boolean);
+      if(ph) phonetic = ph;
+    }
+    if(!audio){
+      const au = (en.phonetics || []).map(p => p.audio).find(Boolean);
+      if(au) audio = au;
+    }
+    for(const m of (en.meanings || [])){
+      let g = meanings.find(x => x.pos === m.partOfSpeech);
+      if(!g){ g = {pos: m.partOfSpeech, defs: []}; meanings.push(g); }
+      for(const d of (m.definitions || [])){
+        if(g.defs.length >= 3) break;
+        g.defs.push({d: d.definition, ex: d.example});
+      }
+    }
+    if(meanings.length >= 4) break;
+  }
+  return {phonetic, audio, meanings: meanings.slice(0, 4)};
+}
+function pruneCache(){
+  const keys = Object.keys(defCache);
+  if(keys.length <= 400) return;
+  keys.sort((a,b) => (defCache[a].t||0) - (defCache[b].t||0));
+  keys.slice(0, keys.length - 350).forEach(k => delete defCache[k]);
+}
+
+function defsHTML(entry){
+  if(!entry || !entry.meanings.length){
+    return `<div class="dlg-msg">${icon('info',30)}<span>词典中暂无该词的详细释义。<br>试试下方的在线词典，或检查拼写（词组、人名、专有名词可能未收录）。</span></div>`;
+  }
+  let h = '';
+  for(const g of entry.meanings){
+    h += `<div class="pos-block"><span class="pos-chip">${esc(g.pos)}</span><ol>`;
+    for(const d of g.defs){
+      h += `<li><p>${esc(d.d)}</p>${d.ex ? `<p class="def-ex">${esc(d.ex)}</p>` : ''}</li>`;
+    }
+    h += `</ol></div>`;
+  }
+  return h;
+}
+
+async function lookup(base){
+  const id = ++reqId;
+  const cached = defCache[base];
+  if(cached){ renderEntry(cached.entry, id); return; }
+  const variants = [...new Set([base, base.replace(/-/g,''), base.replace(/'/g,''), base.split('-')[0]].filter(v => v))];
+  for(const v of variants){
+    let data;
+    try{
+      const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(v));
+      if(res.status === 404) continue;
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+    }catch(err){
+      if(id !== reqId) return;
+      renderError(); return;
+    }
+    if(id !== reqId) return;
+    const entry = processEntry(data);
+    defCache[base] = {t: Date.now(), entry};
+    pruneCache(); saveCache();
+    renderEntry(entry, id);
+    return;
+  }
+  if(id !== reqId) return;
+  defCache[base] = {t: Date.now(), entry: null};
+  pruneCache(); saveCache();
+  renderEntry(null, id);
+}
+function renderEntry(entry, id){
+  if(id !== reqId || !cur) return;
+  cur.entry = entry;
+  const ph = entry && entry.phonetic ? String(entry.phonetic).trim() : '';
+  dlgPhon.textContent = ph ? (ph.startsWith('/') ? ph : '/' + ph + '/') : '';
+  dlgBody.innerHTML = defsHTML(entry);
+}
+function renderError(){
+  if(!cur) return;
+  dlgBody.innerHTML = `<div class="dlg-msg">${icon('info',30)}<span>网络请求失败（可能离线，或接口暂时不可用）。<br>可直接点击下方在线词典查询释义。</span></div>
+  <div style="padding:0 0 8px"><button class="btn outlined rip" id="dlgRetry">${icon('refresh')}重试</button></div>`;
+  $('#dlgRetry').addEventListener('click', () => { if(cur){ dlgBody.innerHTML = '<div class="lin-prog indet" style="margin:14px 0"><i></i></div>'; lookup(cur.base); } });
+}
+
+/* ================= 查词对话框 ================= */
+function openDlg(){ dlg.classList.add('open'); scrim.classList.add('show'); }
+function closeDlg(){ dlg.classList.remove('open'); scrim.classList.remove('show'); cur = null; reqId++; }
+
+function openWord(base, raw, ctx){
+  cur = {base, raw: raw || base, ctx: ctx || '', entry: null};
+  dlgWord.textContent = cur.raw;
+  dlgPhon.textContent = '';
+  dlgBody.innerHTML = '<div class="lin-prog indet" style="margin:14px 0"><i></i></div>';
+  $$('#dlgLinks a').forEach(a => { a.href = a.dataset.tpl.replace('{w}', encodeURIComponent(base)); });
+  syncDlgButtons();
+  openDlg();
+  lookup(base);
+}
+function syncDlgButtons(){
+  if(!cur) return;
+  const it = index.get(cur.base);
+  if(it){
+    dlgSave.className = 'btn tonal rip';
+    dlgSave.innerHTML = icon('check') + '移出生词本';
+    dlgStar.hidden = false;
+    dlgStar.innerHTML = icon(it.mastered ? 'star' : 'star_border', 22);
+    dlgStar.classList.toggle('on', it.mastered);
+  }else{
+    dlgSave.className = 'btn filled rip';
+    dlgSave.innerHTML = icon('add') + '加入生词本';
+    dlgStar.hidden = true;
+  }
+}
+
+/* ================= 确认框 / Snackbar ================= */
+let cfCb = null;
+function confirmDlg(title, msg, okLabel, cb){
+  $('#cfTitle').textContent = title;
+  $('#cfMsg').textContent = msg;
+  $('#cfOk').textContent = okLabel;
+  cfCb = cb;
+  cfDlg.classList.add('open'); cfScrim.classList.add('show');
+}
+function closeCf(){ cfDlg.classList.remove('open'); cfScrim.classList.remove('show'); cfCb = null; }
+
+let snackT = 0, snackFn = null;
+function toast(msg, actLabel, actFn, ms){
+  snackMsg.textContent = msg;
+  if(actLabel){ snackAct.hidden = false; snackAct.textContent = actLabel; snackFn = actFn; }
+  else { snackAct.hidden = true; snackFn = null; }
+  snack.classList.add('show');
+  clearTimeout(snackT);
+  snackT = setTimeout(() => snack.classList.remove('show'), ms || (actLabel ? 6000 : 3200));
+}
+snackAct.addEventListener('click', () => { const f = snackFn; snack.classList.remove('show'); if(f) f(); });
+
+/* ================= 主题 ================= */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const dark = settings.theme === 'dark' || (settings.theme === 'system' && mq.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#themeBtn').innerHTML = icon(dark ? 'light_mode' : 'dark_mode', 22);
+  $('meta[name="theme-color"]').setAttribute('content', dark ? '#121318' : '#FAF8FF');
+  $$('input[name="theme"]').forEach(r => r.checked = r.value === settings.theme);
+}
+mq.addEventListener('change', () => { if(settings.theme === 'system') applyTheme(); });
+
+/* ================= 动画开关 ================= */
+function applyAnimFlags(){
+  $('#view-reader').classList.toggle('anim-off', !settings.anim.reader);
+  $('#view-vocab').classList.toggle('anim-off', !settings.anim.vocab);
+  $('#view-settings').classList.toggle('anim-off', !settings.anim.settings);
+  document.documentElement.dataset.dlgAnim = settings.anim.dialog ? 'on' : 'off';
+  $('#setAnimReader').checked   = settings.anim.reader;
+  $('#setAnimVocab').checked    = settings.anim.vocab;
+  $('#setAnimSettings').checked = settings.anim.settings;
+  $('#setAnimDialog').checked   = settings.anim.dialog;
+}
+/* 入场动画只在此刻播放一次：移除类 → 强制回流 → 重新加类，动画结束后摘除类，避免数据变更重渲染时重复播放 */
+function playAnim(el){
+  if(!el) return;
+  el.classList.remove('anim-on');
+  void el.offsetWidth;
+  el.classList.add('anim-on');
+  clearTimeout(el._animT);
+  el._animT = setTimeout(() => el.classList.remove('anim-on'), 950);
+}
+
+/* ================= 视图切换 ================= */
+function setView(v){
+  view = v;
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  if(settings.anim[v]){
+    if(v === 'reader') playAnim(parsed ? resultCard : $('#histCard'));
+    else playAnim(document.getElementById('view-' + v));
+  }
+  fab.hidden = !(v === 'reader' && !parsed);
+  main.scrollTop = 0;
+}
+
+/* ================= 事件绑定 ================= */
+function bind(){
+  // 导航
+  $$('.nav-item').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  $('#btnGoRead').addEventListener('click', () => setView('reader'));
+
+  // 主题
+  $('#themeBtn').addEventListener('click', () => {
+    settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    persistSettings(); applyTheme();
+  });
+  $$('input[name="theme"]').forEach(r => r.addEventListener('change', () => {
+    settings.theme = r.value; persistSettings(); applyTheme();
+  }));
+
+  // 阅读
+  fab.addEventListener('click', () => parseArticle());
+  $('#btnEdit').addEventListener('click', () => { parsed = false; showEdit(); ta.focus(); });
+  $('#btnClear').addEventListener('click', () => { ta.value = ''; draft = ''; LS.set(K.draft, ''); updateTaStats(); });
+  $('#btnSample').addEventListener('click', () => { ta.value = SAMPLE; updateTaStats(); parseArticle(); toast('已载入示例文章'); });
+  $('#btnTxt').addEventListener('click', () => $('#fileTxt').click());
+  $('#fileTxt').addEventListener('change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { ta.value = String(r.result || ''); updateTaStats(); parseArticle(); toast('已导入 ' + f.name); };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+  ta.addEventListener('input', debounce(() => { LS.set(K.draft, ta.value); updateTaStats(); }, 300));
+
+  // 文章历史
+  $('#histList').addEventListener('click', e => {
+    const row = e.target.closest('.hist-row'); if(!row) return;
+    const h = articles.find(x => x.id === row.dataset.id); if(!h) return;
+    if(e.target.closest('.h-del')){
+      const i = articles.indexOf(h);
+      articles.splice(i, 1); persistHistory(); renderHistory();
+      toast('已删除历史文章', '撤销', () => {
+        articles.splice(Math.min(i, articles.length), 0, h);
+        persistHistory(); renderHistory();
+      });
+      return;
+    }
+    ta.value = h.text; updateTaStats(); parseArticle();
+    toast('已载入历史文章');
+  });
+  $('#btnClearHistory').addEventListener('click', clearHistory);
+  $('#btnClearHistorySet').addEventListener('click', clearHistory);
+
+  // 视图模式 / 筛选
+  $('#segText').addEventListener('click', () => { split.className = 'mode-text'; $('#segText').classList.add('sel'); $('#segList').classList.remove('sel'); if(parsed && settings.anim.reader) playAnim(resultCard); });
+  $('#segList').addEventListener('click', () => { split.className = 'mode-list'; $('#segList').classList.add('sel'); $('#segText').classList.remove('sel'); if(parsed && settings.anim.reader) playAnim(resultCard); });
+  $('#swHideStop').addEventListener('change', e => { settings.hideStop = e.target.checked; persistSettings(); if(parsed){ if(settings.anim.reader) playAnim(resultCard); renderReader(); } });
+  $('#swOnlyNew').addEventListener('change',  e => { settings.onlyNew  = e.target.checked; persistSettings(); if(parsed){ if(settings.anim.reader) playAnim(resultCard); renderReader(); } });
+  $('#setHideStop').addEventListener('change', e => { settings.hideStop = e.target.checked; persistSettings(); $('#swHideStop').checked = e.target.checked; if(parsed) renderReader(); });
+  $('#setOnlyNew').addEventListener('change',  e => { settings.onlyNew  = e.target.checked; persistSettings(); $('#swOnlyNew').checked = e.target.checked; if(parsed) renderReader(); });
+
+  // 动画开关（按页面分类）
+  [['setAnimReader','reader'], ['setAnimVocab','vocab'], ['setAnimSettings','settings'], ['setAnimDialog','dialog']].forEach(([id, k]) => {
+    $('#' + id).addEventListener('change', e => { settings.anim[k] = e.target.checked; persistSettings(); applyAnimFlags(); });
+  });
+
+  // 点击单词（原文 & 列表）
+  const tokClick = e => {
+    const t = e.target.closest('[data-base]');
+    if(t) openWord(t.dataset.base, t.dataset.raw, t.dataset.ctx);
+  };
+  textOut.addEventListener('click', tokClick);
+  listOut.addEventListener('click', tokClick);
+
+  // 生词本
+  $('#vocabSearch').addEventListener('input', debounce(e => {
+    vocabState.query = e.target.value;
+    $('#btnSearchClear').hidden = !e.target.value;
+    renderVocab();
+  }, 160));
+  $('#btnSearchClear').addEventListener('click', () => {
+    vocabState.query = ''; $('#vocabSearch').value = ''; $('#btnSearchClear').hidden = true; renderVocab();
+  });
+  const seg = (btnId, fn) => { $(btnId).addEventListener('click', e => { fn(e.currentTarget); }); };
+  seg('#segRecent', el => { vocabState.sort = 'recent';  mark(el, '#segAlpha'); renderVocab(); });
+  seg('#segAlpha',  el => { vocabState.sort = 'alpha';   mark(el, '#segRecent'); renderVocab(); });
+  seg('#stAll', el => { vocabState.status = 'all';  mark(el, '#stNew,#stDone'); renderVocab(); });
+  seg('#stNew', el => { vocabState.status = 'new';  mark(el, '#stAll,#stDone'); renderVocab(); });
+  seg('#stDone', el => { vocabState.status = 'done'; mark(el, '#stAll,#stNew'); renderVocab(); });
+
+  $('#vocabList').addEventListener('click', e => {
+    const card = e.target.closest('.vcard'); if(!card) return;
+    const base = card.dataset.base;
+    if(e.target.closest('.act-star')){ toggleMastered(base); return; }
+    if(e.target.closest('.act-del')){ removeWord(base); return; }
+    const w = index.get(base);
+    if(w) openWord(base, w.word, w.context || '');
+  });
+
+  // 设置：数据
+  $('#btnExport').addEventListener('click', () => {
+    if(!words.length && !articles.length){ toast('生词本与文章历史都是空的'); return; }
+    const blob = new Blob([JSON.stringify({app:'floatin', version:3, exportedAt:new Date().toISOString(), words, history:articles}, null, 2)], {type:'application/json'});
+    downloadBlob(blob, `浮词生词本与历史备份-${new Date().toISOString().slice(0,10)}.json`);
+  });
+  $('#btnImport').addEventListener('click', () => $('#fileImport').click());
+  $('#fileImport').addEventListener('change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { try{ importData(JSON.parse(String(r.result))); }catch(err){ toast('文件解析失败，请选择本应用导出的 JSON 备份'); } };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+  $('#btnCsv').addEventListener('click', exportCsv);
+  $('#btnClearCache').addEventListener('click', () => { defCache = {}; saveCache(); toast('已清除释义缓存'); });
+  $('#btnClearAll').addEventListener('click', () => {
+    if(!words.length){ toast('生词本已经是空的'); return; }
+    confirmDlg('清空生词本', `将删除全部 ${words.length} 个生词，此操作不可撤销。建议先导出备份。`, '清空', () => {
+      words = []; index.clear(); persistWords();
+      if(parsed) renderReader(); renderVocab();
+      toast('生词本已清空');
+    });
+  });
+  $('#cfOk').addEventListener('click', () => { const f = cfCb; closeCf(); if(f) f(); });
+  $('#cfCancel').addEventListener('click', closeCf);
+  cfScrim.addEventListener('click', closeCf);
+
+  // 对话框
+  dlgSave.addEventListener('click', () => {
+    if(!cur) return;
+    if(index.has(cur.base)) removeWord(cur.base);
+    else {
+      const entry = cur.entry;
+      const firstDef = entry && entry.meanings.length ? entry.meanings[0].defs[0] : null;
+      addWord(cur.base, cur.raw, cur.ctx, {
+        phonetic: entry && entry.phonetic || '',
+        gloss: firstDef ? firstDef.d.slice(0, 160) : ''
+      });
+    }
+  });
+  dlgStar.addEventListener('click', () => { if(cur && index.has(cur.base)) toggleMastered(cur.base); });
+  dlgAudio.addEventListener('click', () => {
+    if(!cur) return;
+    const au = cur.entry && cur.entry.audio;
+    if(au){ try{ new Audio(au).play(); return; }catch(e){} }
+    speak(cur.base);
+  });
+  dlgClose.addEventListener('click', closeDlg);
+  scrim.addEventListener('click', closeDlg);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeDlg(); closeCf(); } });
+
+  // 水波纹
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.rip'); if(!el) return;
+    const r = el.getBoundingClientRect();
+    const d = Math.max(r.width, r.height) * 2.2;
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = d + 'px';
+    s.style.left = (e.clientX - r.left - d/2) + 'px';
+    s.style.top  = (e.clientY - r.top  - d/2) + 'px';
+    el.appendChild(s);
+    setTimeout(() => s.remove(), 600);
+  }, {passive:true});
+}
+function mark(el, others){
+  el.classList.add('sel');
+  others.split(',').forEach(s => $(s).classList.remove('sel'));
+}
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.92;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function updateTaStats(){
+  const v = ta.value;
+  const n = (v.match(/[A-Za-z\u00C0-\u024F]+/g) || []).length;
+  $('#taStats').textContent = `${v.length} 字符 · 约 ${n} 词`;
+}
+function importData(json){
+  let wordsArr = null, histArr = null;
+  if(Array.isArray(json)) wordsArr = json;
+  else if(json && typeof json === 'object'){
+    if(Array.isArray(json.words)) wordsArr = json.words;
+    if(Array.isArray(json.history)) histArr = json.history;
+  }
+  if(!wordsArr && !histArr){ toast('文件格式不正确'); return; }
+  let added = 0, merged = 0, histAdded = 0;
+  if(wordsArr){
+    for(const it of wordsArr){
+      if(!it || (typeof it.word !== 'string' && typeof it.base !== 'string')) continue;
+      const base = norm(String(it.base || it.word));
+      if(!base) continue;
+      const exist = index.get(base);
+      if(exist){
+        merged++;
+        const t = Number(it.addedAt) || 0;
+        if(t > exist.addedAt){
+          exist.addedAt = t;
+          if(it.word) exist.word = String(it.word);
+          if(it.phonetic) exist.phonetic = String(it.phonetic);
+          if(it.gloss) exist.gloss = String(it.gloss);
+          if(it.context) exist.context = String(it.context);
+        }
+        if(it.mastered) exist.mastered = true;
+      }else{
+        words.push({
+          id: uid(), base, word: String(it.word || base),
+          phonetic: String(it.phonetic || ''), gloss: String(it.gloss || ''),
+          context: String(it.context || ''),
+          addedAt: Number(it.addedAt) || Date.now(), mastered: !!it.mastered
+        });
+        added++;
+      }
+    }
+  }
+  if(histArr){
+    for(const it of histArr){
+      if(!it || typeof it.text !== 'string' || !it.text.trim()) continue;
+      const i = articles.findIndex(h => h.text === it.text);
+      if(i >= 0){
+        merged++;
+        const t = Number(it.addedAt) || 0;
+        if(t > articles[i].addedAt) articles[i].addedAt = t;
+        if(Number(it.wordCount) > 0) articles[i].wordCount = Number(it.wordCount);
+      }else{
+        articles.push({
+          id: uid(),
+          title: String(it.title || makeTitle(it.text)),
+          text: it.text,
+          addedAt: Number(it.addedAt) || Date.now(),
+          wordCount: Number(it.wordCount) || tokenize(it.text).length
+        });
+        histAdded++;
+      }
+    }
+    articles.sort((a, b) => b.addedAt - a.addedAt);
+    if(articles.length > 30) articles.length = 30;
+    persistHistory();
+    renderHistory();
+  }
+  rebuildIndex(); persistWords(); renderVocab();
+  if(parsed) renderReader();
+  let msg = '导入完成';
+  if(wordsArr) msg += `：生词 +${added}` + (merged ? ` · 更新/重复 ${merged}` : '');
+  if(histArr) msg += `，文章 +${histAdded}`;
+  toast(msg);
+}
+function exportCsv(){
+  if(!words.length){ toast('生词本为空'); return; }
+  const rows = [['单词','音标','释义','上下文','添加时间','已掌握']];
+  [...words].sort((a,b) => a.base.localeCompare(b.base)).forEach(w =>
+    rows.push([w.word, w.phonetic, w.gloss, w.context, fmtDate(w.addedAt), w.mastered ? '是' : '否']));
+  const csv = '\uFEFF' + rows.map(r => r.map(c => '"' + String(c||'').replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), '生词表.csv');
+  toast('已导出生词表 CSV');
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  // 静态图标注入
+  $$('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon, +(el.dataset.size || 20)));
+  // 在线词典链接
+  const links = $('#dlgLinks');
+  SITES.forEach(([name, pre, post]) => {
+    const a = document.createElement('a');
+    a.className = 'chip-link rip'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.dataset.tpl = pre + '{w}' + post;
+    a.innerHTML = esc(name) + icon('open_in_new', 14);
+    links.appendChild(a);
+  });
+
+  rebuildIndex();
+  applyTheme();
+  applyAnimFlags();
+  $('#setHideStop').checked = settings.hideStop;
+  $('#setOnlyNew').checked  = settings.onlyNew;
+  ta.value = draft;
+  updateTaStats();
+  bind();
+  renderVocab();
+  renderHistory();
+  updateBadge();
+  if(draft.trim()){ parseArticle(true); } else { showEdit(); }
+  setView('reader');
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
